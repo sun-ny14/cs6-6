@@ -191,14 +191,24 @@ window.openGradeEditor = async function(subject, key, draft=null) {
                 <span class="muted small">${gradeEscapeHtml(subject)} · ${data.type==='perf'?'수행평가 · 4단계 평가':'단원평가 · 점수 평가'} · ${gradeEscapeHtml(data.date||'')}</span>
             </div>
             <p class="muted small">${data.type==='perf'
-                ?'학생 결과를 한 번 누를 때마다 빈칸 → 매우 잘함 → 잘함 → 노력 요함 순서로 바뀝니다.'
+                ?`${draft?'처음에는 모두 "매우 잘함"입니다. 다른 학생만 눌러서 바꾸세요. ':''}학생 결과를 한 번 누를 때마다 매우 잘함 → 잘함 → 노력 요함 → 빈칸 순서로 바뀝니다.`
                 :'점수를 입력해 주세요. 빈칸은 미평가입니다.'}</p>
+            ${data.type==='perf'?`<div class="grade-all-bar">
+                <span class="grade-all-label">전체 한 번에</span>
+                <button type="button" class="grade-all-btn grade-all-btn--excellent" onclick="setAllPerfGrades('매우 잘함')">전체 매우 잘함</button>
+                <button type="button" class="grade-all-btn grade-all-btn--good" onclick="setAllPerfGrades('잘함')">전체 잘함</button>
+                <button type="button" class="grade-all-btn grade-all-btn--effort" onclick="setAllPerfGrades('노력 요함')">전체 노력 요함</button>
+                <button type="button" class="grade-all-btn" onclick="setAllPerfGrades('')">전체 비우기</button>
+            </div>`:''}
             <div class="grade-student-grid">`;
         users.forEach((student,index)=>{
             const u=student.key,no=student.no??'–';
             const label=`<span class="grade-student-name"><small class="num muted">${gradeEscapeHtml(no)}</small> ${gradeEscapeHtml(student.name)}</span>`;
             if(data.type==='perf'){
-                const val=normalizePerfGrade(scores[u]);
+                // 새 수행평가는 전원 "매우 잘함"(기본 최고점)으로 시작한다. 이미 저장된 평가는
+                // 저장된 값 그대로 두고, 빈칸이던 학생은 빈칸으로 남긴다.
+                const val=draft&&!Object.prototype.hasOwnProperty.call(scores,u)
+                    ?PERF_STATES[1]:normalizePerfGrade(scores[u]);
                 h+=`<div class="grade-student-card">${label}
                     <button type="button" class="grade-state ${perfStateClass(val)}"
                         data-grade-student="${gradeEscapeHtml(u)}" data-grade-value="${gradeEscapeHtml(val)}"
@@ -224,6 +234,15 @@ window.openGradeEditor = async function(subject, key, draft=null) {
         console.error('평가 입력창 로딩 오류:',error);
         alert(error?.message||'평가를 불러오지 못했습니다.');
     }
+};
+
+// 학생 전원을 같은 결과로 바꾼다. 저장 전까지는 화면에서만 바뀐다.
+window.setAllPerfGrades = function(value) {
+    document.querySelectorAll('.grade-editor .grade-state').forEach(el=>{
+        el.dataset.gradeValue=value;
+        el.textContent=value||'빈칸 · 미평가';
+        el.className=`grade-state ${perfStateClass(value)}`;
+    });
 };
 
 // 한 번 클릭할 때마다 미평가 포함 4단계로 이동한다.

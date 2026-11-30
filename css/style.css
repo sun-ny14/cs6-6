@@ -2800,6 +2800,31 @@ body.role-student textarea::placeholder { color: var(--ui-faint); }
 .grade-state--good { border-color: var(--ui-accent); background: var(--ui-accent-soft); color: var(--ui-accent); }
 .grade-state--effort { border-color: var(--ui-warn); background: var(--ui-warn-soft); color: var(--ui-warn); }
 .grade-student-card .score-input { width: 112px; }
+.grade-all-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-2) var(--ui-space-3);
+    border: 1px dashed var(--ui-line-strong);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface-soft);
+}
+.grade-all-label { margin-right: 4px; color: var(--ui-muted); font-size: .85rem; font-weight: 800; }
+.grade-all-btn {
+    padding: 7px 12px;
+    border: 1.5px solid var(--ui-line);
+    border-radius: 999px;
+    background: var(--ui-surface);
+    color: var(--ui-muted);
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+.grade-all-btn--excellent { border-color: var(--ui-good); background: var(--ui-good-soft); color: var(--ui-good); }
+.grade-all-btn--good { border-color: var(--ui-accent); background: var(--ui-accent-soft); color: var(--ui-accent); }
+.grade-all-btn--effort { border-color: var(--ui-warn); background: var(--ui-warn-soft); color: var(--ui-warn); }
 @media (max-width: 540px) {
     .grade-student-grid { grid-template-columns: 1fr; }
     .grade-student-card { min-height: 50px; }
