@@ -460,7 +460,7 @@
         const assignmentHtml=dueAssignmentsHtml(getRoster());
         const manual=String(state.dismissalNotes?.[today]?.lunchMessage||'').trim()||String(item.action||'').trim();
         const manualBody=state.canEdit?`<textarea class="dismissal-input" data-dismissal-note data-note-field="lunchMessage" data-note-date="${today}" placeholder="점심시간에 학생들에게 전달할 내용을 적으세요.">${escapeHtml(manual)}</textarea><div class="dismissal-status" data-dismissal-status>입력을 멈추면 자동 저장됩니다.</div>`:`<div class="dismissal-view">${manual?escapeHtml(manual):'전달사항 없음'}</div>`;
-        return `<div class="dismissal-board"><div class="state-kicker">${escapeHtml(item.name)}</div><h2 class="state-title">🍱 ${escapeHtml(item.subject||item.name)}</h2><div class="dismissal-grid rows"><div class="dismissal-top lunch-top"><section class="dismissal-card task"><h3>📝 필수 과제 미완료</h3>${assignmentHtml}</section><section class="dismissal-card manual"><h3>📣 교사 전달사항</h3>${manualBody}</section></div></div></div>`;
+        return `<div class="dismissal-board"><div class="state-kicker">${escapeHtml(item.name)}</div><h2 class="state-title">🍱 ${escapeHtml(item.subject||item.name)}</h2><div class="dismissal-grid rows"><div class="dismissal-top lunch-top"><section class="dismissal-card manual"><h3>📣 교사 전달사항</h3>${manualBody}</section><section class="dismissal-card task"><h3>📝 필수 과제 미완료</h3><div class="lunch-task-row">${assignmentHtml}</div></section></div></div></div>`;
     }
 
     async function saveDismissalNote(textarea) {
