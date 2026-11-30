@@ -103,7 +103,8 @@
                 cols: dimension(seat.config?.cols || seat.cols, 5) }, layout },
             cleaningRoot: { [today]: cleaning }, roleAssignments, assignments, assignmentCompletions: completions,
             dismissalNotes: dateMap(raw.dismissalNotes, value => ({
-                teacherMessage: text(value?.teacherMessage || value?.manualIncomplete)
+                teacherMessage: text(value?.teacherMessage || value?.manualIncomplete),
+                lunchMessage: text(value?.lunchMessage)
             }))
         };
     }

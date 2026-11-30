@@ -424,16 +424,22 @@
         return `<div class="number-list">${students.map(student=>`${student.number}번`).join(', ')}</div>`;
     }
 
+    // 필수 과제 미완료 학생 번호 목록(하교·점심시간 화면에서 같이 쓴다).
+    function dueAssignmentsHtml(roster) {
+        const dueAssignments=Object.entries(state.assignments||{}).map(([id,item])=>{const completed=state.assignmentCompletions?.[id]||{};const targets=Array.isArray(item?.targetStudents)&&item.targetStudents.length?item.targetStudents:null;const incomplete=roster.filter(student=>(!targets||targets.includes(student.name))&&!completed[student.name]);return {id,item,incomplete};}).filter(entry=>entry.item&&entry.item.active!==false&&entry.item.required!==false&&entry.item.archived!==true&&entry.incomplete.length>0);
+        const assignmentHtml=dueAssignments.length?dueAssignments.map(({item,incomplete})=>{
+            return `<div class="task-due-item"><div class="task-due-title">${escapeHtml(item.title||'제목 없는 과제')} · 마감 ${escapeHtml(item.dueDate||'')}</div><div class="task-due-numbers">${incomplete.map(student=>`${student.number}번`).join(', ')}</div></div>`;
+        }).join(''):'<div class="number-list all-done" style="font-size:32px">미완료 과제 없음</div>';
+        return assignmentHtml;
+    }
+
     function renderDismissal(today, item={}) {
         const roster=getRoster();
         const cleaning=state.cleaningRoot?.[today]||{};
         const cleaningExcluded=getCleaningExcludedNames(today);
         const cleaningIncomplete=roster.filter(student=>!cleaningExcluded.has(student.name)&&!Boolean(cleaning[student.name]?.cleanDone));
         const roleIncomplete=getRoleIncomplete(today,cleaningExcluded);
-        const dueAssignments=Object.entries(state.assignments||{}).map(([id,item])=>{const completed=state.assignmentCompletions?.[id]||{};const targets=Array.isArray(item?.targetStudents)&&item.targetStudents.length?item.targetStudents:null;const incomplete=roster.filter(student=>(!targets||targets.includes(student.name))&&!completed[student.name]);return {id,item,incomplete};}).filter(entry=>entry.item&&entry.item.active!==false&&entry.item.required!==false&&entry.item.archived!==true&&entry.incomplete.length>0);
-        const assignmentHtml=dueAssignments.length?dueAssignments.map(({item,incomplete})=>{
-            return `<div class="task-due-item"><div class="task-due-title">${escapeHtml(item.title||'제목 없는 과제')} · 마감 ${escapeHtml(item.dueDate||'')}</div><div class="task-due-numbers">${incomplete.map(student=>`${student.number}번`).join(', ')}</div></div>`;
-        }).join(''):'<div class="number-list all-done" style="font-size:32px">미완료 과제 없음</div>';
+        const assignmentHtml=dueAssignmentsHtml(roster);
         const tomorrow = nextSchoolDay(today);
         const tomorrowText = noticeText(state.notices?.[tomorrow] || '').trim();
         const tomorrowCard = `<section class="dismissal-card tomorrow-notice"><h3>📅 내일 공지 <small>${escapeHtml(tomorrow)}</small></h3><div class="tomorrow-notice-text">${tomorrowText ? escapeHtml(tomorrowText) : '등록된 내일 공지가 없습니다.'}</div></section>`;
@@ -447,13 +453,24 @@
         return `<div class="dismissal-board"><div class="state-kicker">6교시 이후</div><h2 class="state-title">🏠 하교합니다</h2><p class="state-subtitle">아래 번호의 학생은 할 일을 마치고 하교하세요.</p><div class="dismissal-grid rows"><div class="dismissal-top"><section class="dismissal-card clean merged"><h3>🧹 청소 · 📌 1인 1역 미확인</h3><div class="merged-label">청소 미완료</div>${numbersHtml(cleaningIncomplete)}<div class="merged-label">1인 1역 미확인</div>${roleListHtml(roleIncomplete)}</section><section class="dismissal-card task"><h3>📝 필수 과제 미완료</h3>${assignmentHtml}</section>${tomorrowCard}</div><section class="dismissal-card manual"><h3>📣 교사 전달사항</h3>${manualBody}</section></div></div></div>`;
     }
 
+    // 점심시간: 필수 과제 미완료 학생과 교사 전달사항을 보여 준다.
+    // 전자칠판 관리에서 점심시간에 적은 '화면 안내 문구'는 전달사항의 기본값이고,
+    // 화면에서 직접 적어 저장한 내용(lunchMessage)이 있으면 그 값을 우선한다.
+    function renderLunch(today, item={}) {
+        const assignmentHtml=dueAssignmentsHtml(getRoster());
+        const manual=String(state.dismissalNotes?.[today]?.lunchMessage||'').trim()||String(item.action||'').trim();
+        const manualBody=state.canEdit?`<textarea class="dismissal-input" data-dismissal-note data-note-field="lunchMessage" data-note-date="${today}" placeholder="점심시간에 학생들에게 전달할 내용을 적으세요.">${escapeHtml(manual)}</textarea><div class="dismissal-status" data-dismissal-status>입력을 멈추면 자동 저장됩니다.</div>`:`<div class="dismissal-view">${manual?escapeHtml(manual):'전달사항 없음'}</div>`;
+        return `<div class="dismissal-board"><div class="state-kicker">${escapeHtml(item.name)}</div><h2 class="state-title">🍱 ${escapeHtml(item.subject||item.name)}</h2><div class="dismissal-grid rows"><div class="dismissal-top lunch-top"><section class="dismissal-card task"><h3>📝 필수 과제 미완료</h3>${assignmentHtml}</section><section class="dismissal-card manual"><h3>📣 교사 전달사항</h3>${manualBody}</section></div></div></div>`;
+    }
+
     async function saveDismissalNote(textarea) {
         if(!state.canEdit||!textarea?.isConnected)return;
         const today=textarea.dataset.noteDate||koreanNow().date;const teacherMessage=String(textarea.value||'').trim();
+        const field=textarea.dataset.noteField==='lunchMessage'?'lunchMessage':'teacherMessage';
         const status=textarea.closest('.dismissal-card')?.querySelector('[data-dismissal-status]');
-        state.dismissalNotes[today]={...(state.dismissalNotes[today]||{}),teacherMessage};
+        state.dismissalNotes[today]={...(state.dismissalNotes[today]||{}),[field]:teacherMessage};
         if(status)status.textContent='저장 중...';
-        try{await db.ref(`blackboard/dismissalNotes/${today}/teacherMessage`).set(teacherMessage||null);if(status?.isConnected)status.textContent='Firebase에 저장됨';}
+        try{await db.ref(`blackboard/dismissalNotes/${today}/${field}`).set(teacherMessage||null);if(status?.isConnected)status.textContent='Firebase에 저장됨';}
         catch(error){console.error('하교 미완료 메모 저장 실패:',error);if(status?.isConnected)status.textContent='저장 실패 · 로그인 상태 확인';}
     }
 
@@ -480,6 +497,7 @@
         if (item.name === '아침') return renderSeatGrid('morning', now.date, item);
         if (item.name === '청소시간') return renderSeatGrid('cleaning', now.date, item);
         if (item.name === '하교') return renderDismissal(now.date,item);
+        if (item.name === '점심시간') return renderLunch(now.date,item);
         if (isClassPeriod(item.name)) return renderLesson(item, now.date);
         return renderSimplePeriod(item);
     }
