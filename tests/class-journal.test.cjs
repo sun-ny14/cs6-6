@@ -91,7 +91,8 @@ test('notice items have per-line home visibility while board keeps full text',()
 
 test('dismissal keeps active incomplete assignments visible before and after due date',()=>{
     const board=read('js/blackboard-display.js');
-    const block=board.slice(board.indexOf('function renderDismissal'),board.indexOf('async function saveDismissalNote'));
+    // 필수 과제 미완료 계산은 하교·점심시간 화면이 같이 쓰는 dueAssignmentsHtml에 있다.
+    const block=board.slice(board.indexOf('function dueAssignmentsHtml'),board.indexOf('async function saveDismissalNote'));
     assert.match(block,/entry\.item\.active!==false/);
     assert.match(block,/entry\.incomplete\.length>0/);
     assert.doesNotMatch(block,/dueDate<=today/);

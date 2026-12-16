@@ -34,7 +34,7 @@
             .journal-modal-backdrop{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-start;justify-content:center;padding:24px;background:rgba(15,23,42,.66);overflow:hidden}.journal-modal{width:min(980px,100%);max-height:calc(100vh - 48px);margin:auto;display:flex;flex-direction:column;background:var(--ui-bg);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.28);overflow:hidden}.journal-modal-body{flex:1;min-height:0;overflow-y:auto}.journal-modal-head,.journal-modal-actions{flex:none}.journal-modal-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid var(--ui-line);background:var(--ui-surface)}.journal-modal-head h2{margin:0}.journal-modal-body{display:grid;grid-auto-rows:max-content;align-content:start;gap:16px;padding:20px}.journal-modal textarea,.journal-modal input,.journal-modal select{width:100%;padding:11px;border:1px solid var(--ui-line-strong);border-radius:9px;background:var(--ui-surface);color:var(--ui-text);font:inherit;box-sizing:border-box}.journal-modal textarea{resize:vertical}#journal-notice-text{max-height:160px;overflow-y:auto}.journal-rows{display:grid;gap:10px;max-height:320px;overflow-y:auto;padding-right:4px}.journal-row{display:grid;gap:8px;padding:12px;border:1px solid var(--ui-line);border-radius:11px;background:var(--ui-surface-soft)}.journal-row-counsel{grid-template-columns:150px 1fr auto}.journal-row-counsel textarea,.journal-related{grid-column:1/-1}.journal-row-work{grid-template-columns:115px 1fr auto}.journal-row-work textarea{grid-column:1/-1}.journal-row-options{grid-column:1/-1;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.journal-row-options label,.journal-notice-check label{display:flex;align-items:center;gap:6px;font-weight:850}.journal-row-options input,.journal-notice-check input{width:auto}.journal-related{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--ui-muted);font-size:13px}.journal-chip{padding:4px 8px;border-radius:999px;background:var(--ui-accent-soft);color:var(--ui-accent-deep);font-weight:900}.journal-periods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:420px;overflow-y:auto;padding-right:4px}.journal-period{padding:12px;border:1px solid var(--ui-line);border-radius:11px;background:var(--ui-surface-soft)}.journal-period strong{display:block;margin-bottom:7px}.journal-period strong span{color:var(--ui-accent-deep)}.journal-empty{padding:18px;border:1px dashed var(--ui-line-strong);border-radius:10px;text-align:center;color:var(--ui-muted)}.journal-notice-check{display:grid;gap:7px;margin-top:9px;max-height:160px;overflow-y:auto;padding-right:4px}.journal-notice-check label{padding:8px 10px;border:1px solid var(--ui-line);border-radius:8px;background:var(--ui-surface-soft)}.journal-modal-actions{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--ui-line);background:var(--ui-surface)}.journal-modal-actions .btn--primary{flex:1}.journal-status{min-height:22px;margin:0;color:var(--ui-muted);font-weight:800}.journal-private-note{padding:10px 13px;border-radius:10px;background:var(--ui-warn-soft);color:var(--ui-warn);font-weight:800}
             @media(max-width:760px){.journal-modal-backdrop{padding:0}.journal-modal{min-height:100%;border-radius:0}.journal-card{padding:10px}.journal-calendar{gap:3px}.journal-day,.journal-day-open{min-height:88px}.journal-day-open{padding:7px 5px 31px}.journal-day-tag{font-size:10px;padding:1px 4px}.journal-periods{grid-template-columns:1fr}.journal-row-counsel,.journal-row-work{grid-template-columns:1fr}.journal-row-counsel textarea,.journal-related,.journal-row-work textarea,.journal-row-options{grid-column:1}.journal-head{display:grid}.journal-calendar-head strong{font-size:21px}.journal-filter{display:grid;grid-template-columns:repeat(4,1fr)}.journal-filter button{padding:9px 4px;font-size:12px}}
             .journal-collect-controls{display:flex;flex-direction:column;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--ui-line)}.journal-collect-tabs{display:flex;gap:6px;flex-wrap:wrap}.journal-collect-period{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ui-muted);font-weight:800}.journal-collect-period-toggle{display:inline-flex;border-radius:999px;background:var(--ui-surface-soft);padding:4px;gap:2px}.journal-collect-period-toggle button{padding:6px 14px;border:0;border-radius:999px;background:transparent;color:var(--ui-muted);font-weight:800;font-size:13px;cursor:pointer}.journal-collect-period-toggle button.active{background:var(--ui-accent);color:#fff}.journal-collect-period select,.journal-collect-period input[type=date]{width:auto;padding:6px 9px;border:1px solid var(--ui-line);border-radius:8px;background:var(--ui-surface);color:var(--ui-text);font:inherit;font-size:13px}
-            .journal-collect-list{display:grid;gap:12px}.journal-collect-card{padding:14px 16px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-surface-soft)}.journal-collect-card-head{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-weight:900;flex-wrap:wrap}.journal-collect-card-head select,.journal-collect-card-head input{width:auto}.journal-collect-date{color:var(--ui-accent-deep)}.journal-collect-save{margin-left:auto}
+            .journal-chip{padding:5px 11px;border:1.5px solid var(--ui-line);border-radius:999px;background:var(--ui-surface);color:var(--ui-muted);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}.journal-chip.on{border-color:var(--ui-accent);background:var(--ui-accent-soft);color:var(--ui-accent-deep)}.journal-counsel-tools input[type=search]{flex:1;min-width:160px;max-width:260px;padding:7px 12px;border:1.5px solid var(--ui-line);border-radius:9px;font:inherit;font-size:13px;background:var(--ui-surface);color:var(--ui-text)}.journal-student-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}.journal-student-list{border:1px solid var(--ui-line);border-radius:12px;overflow:hidden;background:var(--ui-surface)}.journal-student-row{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--ui-line);background:transparent;text-align:left;font:inherit;font-weight:800;color:var(--ui-text);cursor:pointer}.journal-student-row .no{width:22px;color:var(--ui-muted);font-size:12px;font-weight:600}.journal-student-row .nm small{display:block;color:var(--ui-muted);font-size:11.5px;font-weight:700}.journal-student-row b{margin-left:auto;min-width:26px;padding:2px 8px;border-radius:999px;background:var(--ui-accent-soft);color:var(--ui-accent-deep);font-size:12.5px;text-align:center}.journal-student-row b.zero{background:var(--ui-surface-soft);color:var(--ui-muted);font-weight:600}.journal-student-row.on{background:var(--ui-accent-soft);box-shadow:inset 4px 0 var(--ui-accent)}.journal-student-all{margin:10px;width:calc(100% - 20px)}.journal-student-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}.journal-student-head h3{margin:0;flex:1;font-size:18px}.journal-student-cards{display:grid;gap:10px}.journal-collect-tag{padding:2px 8px;border-radius:999px;background:var(--ui-info-soft);color:var(--ui-info);font-size:11.5px;font-weight:800}@media(max-width:760px){.journal-student-grid{grid-template-columns:1fr}}.journal-collect-list{display:grid;gap:12px}.journal-collect-card{padding:14px 16px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-surface-soft)}.journal-collect-card-head{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-weight:900;flex-wrap:wrap}.journal-collect-card-head select,.journal-collect-card-head input{width:auto}.journal-collect-date{color:var(--ui-accent-deep)}.journal-collect-save{margin-left:auto}
             @media(max-width:760px){.journal-collect-card-head{gap:6px}.journal-collect-save{margin-left:0;width:100%}}
         `;document.head.appendChild(style);
     }
@@ -60,7 +60,7 @@
     function timetableFor(date,value){
         const board=window.getHomeDashboardData?.()||{},day=String(new Date(`${date}T00:00:00Z`).getUTCDay());
         const base=board.baseSchedule?.[day]||{},weekly=board.weeklySchedules?.[mondayOf(date)]?.[date]||{};
-        return Object.fromEntries(PERIODS.map(period=>{const saved=value?.periodNotes?.[period]||{};return [period,{subject:String(weekly?.[period]?.subject||base?.[period]?.subject||saved.subject||'').trim(),note:String(saved.note||'')}];}));
+        return Object.fromEntries(PERIODS.map(period=>{const saved=value?.periodNotes?.[period]||{};const removed=(weekly?.[period]?.removed!==undefined?weekly[period].removed:base?.[period]?.removed)===true;return [period,{subject:String(weekly?.[period]?.subject||base?.[period]?.subject||saved.subject||'').trim(),note:String(saved.note||''),removed}];}));
     }
     function rosterNames(){return [...new Set((Array.isArray(window.currentUsers)?window.currentUsers:[]).map(user=>String(user?.name||'').trim()).filter(name=>name&&name!=='총사령관'))].sort((a,b)=>b.length-a.length);}
     function relatedStudents(item){const haystack=`${item.studentName||''} ${item.content||''}`.replace(/\s+/g,' '),roster=rosterNames();if(roster.length)return roster.filter(name=>haystack.includes(name));return [...new Set([...(item.relatedStudents||[]),String(item.studentName||'').trim()].filter(Boolean))];}
@@ -116,7 +116,7 @@
         const noticeSection=acc('notice','all','📢 공지','',`<textarea id="journal-notice-text" rows="4" placeholder="엔터로 공지 항목을 나누세요.">${esc(notice.text)}</textarea><div id="journal-notice-checks" class="journal-notice-check"></div>`,Boolean(notice.text.trim()));
         const scheduleSection=acc('schedule','schedule','📅 교사 업무 일정','<button class="btn btn--sm" data-add-work type="button">+ 일정</button>',`<div class="journal-rows">${(value.schedules||[]).map(workRow).join('')||'<div class="journal-empty">등록된 업무 일정이 없습니다.</div>'}</div>`,(value.schedules||[]).length>0);
         const counselSection=acc('counsel','counsel','💬 상담 기록','<button class="btn btn--sm" data-add-counsel type="button">+ 상담</button>',`<div class="journal-rows">${(value.counseling||[]).map(counselingRow).join('')||'<div class="journal-empty">등록된 상담 기록이 없습니다.</div>'}</div>`,(value.counseling||[]).length>0);
-        const lessonSection=acc('lesson','lesson','📖 교시별 수업일지','',`<div class="journal-periods">${PERIODS.map(period=>`<div class="journal-period" data-period="${period}" data-subject="${esc(periods[period].subject)}"><strong>${period} · <span>${esc(periods[period].subject||'과목 미등록')}</span></strong><textarea rows="3" data-period-note placeholder="${period} 수업 기록">${esc(periods[period].note)}</textarea></div>`).join('')}</div><textarea id="journal-extra-note" rows="6" style="margin-top:12px" placeholder="생활지도, 학급 운영, 다음 날 준비 등 교시 외 기록을 작성하세요.">${esc(value.lessonNote||'')}</textarea>`,lessonHasContent);
+        const lessonSection=acc('lesson','lesson','📖 교시별 수업일지','',`<div class="journal-periods">${PERIODS.filter(period=>!periods[period].removed||periods[period].note.trim()).map(period=>`<div class="journal-period" data-period="${period}" data-subject="${esc(periods[period].subject)}"><strong>${period} · <span>${esc(periods[period].subject||'과목 미등록')}</span></strong><textarea rows="3" data-period-note placeholder="${period} 수업 기록">${esc(periods[period].note)}</textarea></div>`).join('')}</div><textarea id="journal-extra-note" rows="6" style="margin-top:12px" placeholder="생활지도, 학급 운영, 다음 날 준비 등 교시 외 기록을 작성하세요.">${esc(value.lessonNote||'')}</textarea>`,lessonHasContent);
         modal.innerHTML=`<div class="journal-modal" role="dialog" aria-modal="true" aria-label="${esc(date)} 학급 기록"><header class="journal-modal-head"><div><h2>📝 ${esc(dateTitle)} 기록</h2></div><button class="btn btn--outline" data-journal-close type="button">닫기</button></header>${mode==='all'?`<nav class="journal-jump" aria-label="기록 종류 바로가기">${jumpItems.map(([type,label,count])=>`<button type="button" data-journal-jump="${type}">${label}${count?`<b>${count}</b>`:''}</button>`).join('')}<small>🔒 관리자만 볼 수 있어요</small></nav>`:''}<div class="journal-modal-body">${noticeSection}${scheduleSection}${counselSection}${lessonSection}<p id="journal-save-status" class="journal-status"></p></div><footer class="journal-modal-actions"><button class="btn btn--outline" data-journal-close type="button">취소</button><button class="btn btn--primary" data-save-journal type="button">저장</button></footer></div>`;
         if(mode!=='all'){modal.querySelectorAll('[data-entry-section]').forEach(section=>{if(section.dataset.entrySection!==mode)section.remove();});modal.querySelector('.journal-acc')?.classList.add('open');}
         root()?.appendChild(modal);renderNoticeChecks();
@@ -167,7 +167,8 @@
     // 한 화면에서 바로 수정한다. 날짜별 네 칸이 다 뜨는 기존 모달은 그대로 둔다.
     // ---------------------------------------------------------
     const COLLECT_TYPES=[['schedule','📅 일정'],['counsel','💬 상담'],['lesson','📖 수업일지']];
-    const collectCache={}; // {month: {days, notices}} — 달력에 쓰는 state.days/state.month와는 별도로 둔다.
+    const collectCache={};
+    // 학생별 보기에서 쓰는 보조 상태(분류 필터·검색어·선택한 학생·보기 방식)는 state에 둔다. // {month: {days, notices}} — 달력에 쓰는 state.days/state.month와는 별도로 둔다.
 
     function lastDayOf(month){const [y,m]=month.split('-').map(Number);return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10);}
     function monthsBetween(start,end){
@@ -243,11 +244,62 @@
         </div>`;
     }
 
+    // ---- 학생별 상담 모아보기 ----
+    // 한 상담 기록은 "대상 학생"으로 적은 학생과, 내용에 이름이 나온 학생(관련 기록) 모두에게 잡힌다.
+    function rosterWithNumbers(){
+        const users=(Array.isArray(window.currentUsers)?window.currentUsers:[]).map(user=>({name:String(user?.name||'').trim(),no:parseInt(user?.no??user?.number,10)})).filter(user=>user.name&&user.name!=='총사령관'&&!user.name.includes('선생님'));
+        const unique=new Map();users.forEach(user=>{if(!unique.has(user.name))unique.set(user.name,{name:user.name,no:Number.isFinite(user.no)&&user.no>0?user.no:null});});
+        return Array.from(unique.values()).sort((a,b)=>(a.no??999)-(b.no??999)||a.name.localeCompare(b.name,'ko'));
+    }
+    function recordsByStudent(entries){
+        const map=new Map();
+        const add=(name,date,item,related)=>{if(!map.has(name))map.set(name,[]);map.get(name).push({date,item,related});};
+        entries.forEach(({date,item})=>{
+            const direct=String(item.studentName||'').trim(),related=relatedStudents(item);
+            if(direct)add(direct,date,item,false);
+            related.forEach(name=>{if(name!==direct)add(name,date,item,true);});
+        });
+        map.forEach(list=>list.sort((a,b)=>b.date.localeCompare(a.date)));
+        return map;
+    }
+    function renderStudentCollect(list,summary,typeLabel,periodText){
+        const roster=rosterWithNumbers(),map=recordsByStudent(state.collectEntries||[]);
+        // 명단에 없는 이름(전학·졸업 등)으로 적힌 기록도 놓치지 않도록 목록 끝에 붙인다.
+        const known=new Set(roster.map(student=>student.name));
+        Array.from(map.keys()).filter(name=>!known.has(name)).forEach(name=>roster.push({name,no:null}));
+        if(!state.collectStudent||!roster.some(student=>student.name===state.collectStudent))state.collectStudent=(roster.find(student=>(map.get(student.name)||[]).length)||roster[0]||{}).name||'';
+        const rows=map.get(state.collectStudent)||[];
+        if(summary)summary.textContent=`${typeLabel} · ${state.collectStudent||'학생'} · ${periodText} (${rows.length}건)`;
+        const studentList=roster.map(student=>{const records=map.get(student.name)||[],count=records.length;return `<button type="button" class="journal-student-row${student.name===state.collectStudent?' on':''}" data-collect-student-pick="${esc(student.name)}"><span class="no">${student.no??''}</span><span class="nm">${esc(student.name)}<small>${count?`최근 ${periodLabel(records[0].date)}`:'기록 없음'}</small></span><b class="${count?'':'zero'}">${count||'–'}</b></button>`;}).join('');
+        const cards=rows.length?rows.map(({date,item,related})=>{
+            const html=collectCardHtml(date,item);
+            return related?html.replace('<span class="journal-collect-date">','<span class="journal-collect-tag">관련 기록</span><span class="journal-collect-date">'):html;
+        }).join(''):'<div class="journal-empty">이 기간에 상담 기록이 없습니다.</div>';
+        list.innerHTML=`<div class="journal-student-grid"><div class="journal-student-list">${studentList||'<div class="journal-empty">학생 명단이 없습니다.</div>'}<button type="button" class="btn btn--sm btn--outline journal-student-all" data-collect-export="all">📥 전체 학생 엑셀</button></div><div class="journal-student-detail"><div class="journal-student-head"><h3>${esc(state.collectStudent||'')} · 상담 ${rows.length}건</h3><button type="button" class="btn btn--sm btn--outline" data-collect-export="one" ${rows.length?'':'disabled'}>📥 엑셀로 저장</button></div><div class="journal-student-cards">${cards}</div></div></div>`;
+    }
+    function exportCounselExcel(scope){
+        if(typeof XLSX==='undefined'){alert('엑셀 도구를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');return;}
+        const roster=rosterWithNumbers(),map=recordsByStudent(state.collectEntries||[]);
+        const names=scope==='one'?[state.collectStudent]:Array.from(new Set([...roster.map(student=>student.name),...map.keys()]));
+        const numberOf=name=>roster.find(student=>student.name===name)?.no??'';
+        const rows=[['번호','이름','날짜','분류','구분','내용']];
+        names.forEach(name=>(map.get(name)||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(({date,item,related})=>rows.push([numberOf(name),name,date,item.category||'학교생활',related?'관련 기록':'직접 상담',String(item.content||'')])));
+        if(rows.length===1){alert('내보낼 상담 기록이 없습니다.');return;}
+        const sheet=XLSX.utils.aoa_to_sheet(rows);
+        sheet['!cols']=[{wch:6},{wch:10},{wch:12},{wch:12},{wch:10},{wch:70}];
+        const range=XLSX.utils.decode_range(sheet['!ref']);
+        for(let r=1;r<=range.e.r;r+=1){const cell=sheet[XLSX.utils.encode_cell({r,c:5})];if(cell)cell.s={alignment:{wrapText:true,vertical:'top'}};}
+        const workbook=XLSX.utils.book_new();XLSX.utils.book_append_sheet(workbook,sheet,'상담기록');
+        const period=String(state.collectPeriodText||'').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'');
+        XLSX.writeFile(workbook,`상담기록_${scope==='one'?state.collectStudent:'전체'}_${period}.xlsx`);
+    }
+
     async function loadCollectList(){
         const list=document.getElementById('journal-collect-list'),summary=document.getElementById('journal-collect-summary');
         if(!list)return;
-        const start=state.collectMode==='month'?`${state.collectMonth}-01`:state.collectStart;
-        const end=state.collectMode==='month'?lastDayOf(state.collectMonth):state.collectEnd;
+        const year=todayKst().slice(0,4);
+        const start=state.collectMode==='month'?`${state.collectMonth}-01`:state.collectMode==='year'?`${year}-01-01`:state.collectStart;
+        const end=state.collectMode==='month'?lastDayOf(state.collectMonth):state.collectMode==='year'?`${year}-12-31`:state.collectEnd;
         if(!start||!end||start>end){list.innerHTML='<div class="journal-empty">기간을 확인해 주세요.</div>';if(summary)summary.textContent='';return;}
         list.innerHTML='<div class="journal-loading">불러오는 중…</div>';
         let months;
@@ -269,13 +321,23 @@
             }
         });
         const typeLabel=COLLECT_TYPES.find(([key])=>key===state.collectType)[1].replace(/^\S+\s/,'');
-        const periodText=state.collectMode==='month'?`${state.collectMonth.slice(0,4)}년 ${Number(state.collectMonth.slice(5))}월`:`${start} ~ ${end}`;
+        const periodText=state.collectMode==='month'?`${state.collectMonth.slice(0,4)}년 ${Number(state.collectMonth.slice(5))}월`:state.collectMode==='year'?`${year}년 전체`:`${start} ~ ${end}`;
+        if(state.collectType==='counsel'){
+            const query=String(state.collectQuery||'').trim().toLowerCase();
+            const filtered=entries.filter(({item})=>(!state.collectCategory||state.collectCategory==='all'||(item.category||'학교생활')===state.collectCategory)&&(!query||`${item.studentName||''} ${item.content||''}`.toLowerCase().includes(query)));
+            state.collectEntries=filtered;state.collectPeriodText=periodText;
+            if(state.collectView==='student'){renderStudentCollect(list,summary,typeLabel,periodText);return;}
+            if(summary)summary.textContent=`${typeLabel} · ${periodText} (${filtered.length}건)`;
+            list.innerHTML=filtered.length?filtered.map(({date,item})=>collectCardHtml(date,item)).join(''):'<div class="journal-empty">기록이 없습니다.</div>';
+            return;
+        }
         if(summary)summary.textContent=`${typeLabel} · ${periodText} (${entries.length}건)`;
         list.innerHTML=entries.length?entries.map(({date,item})=>collectCardHtml(date,item)).join(''):'<div class="journal-empty">기록이 없습니다.</div>';
     }
 
     function renderCollectControls(){
-        const periodHtml=state.collectMode==='month'
+        const periodHtml=state.collectMode==='year'?''
+            :state.collectMode==='month'
             ?`<select id="journal-collect-month">${recentMonths(24).map(month=>`<option value="${month}" ${month===state.collectMonth?'selected':''}>${month.slice(0,4)}년 ${Number(month.slice(5))}월</option>`).join('')}</select>`
             :`<span>시작일</span><input type="date" id="journal-collect-start" value="${esc(state.collectStart)}"><span>~</span><span>마감일</span><input type="date" id="journal-collect-end" value="${esc(state.collectEnd)}">`;
         return `<div class="journal-collect-controls">
@@ -284,9 +346,18 @@
                 <div class="journal-collect-period-toggle">
                     <button type="button" class="${state.collectMode==='month'?'active':''}" data-collect-mode="month">월별</button>
                     <button type="button" class="${state.collectMode==='range'?'active':''}" data-collect-mode="range">기간 지정</button>
+                    <button type="button" class="${state.collectMode==='year'?'active':''}" data-collect-mode="year">올해 전체</button>
                 </div>
                 ${periodHtml}
             </div>
+            ${state.collectType==='counsel'?`<div class="journal-collect-period journal-counsel-tools">
+                <div class="journal-collect-period-toggle">
+                    <button type="button" class="${state.collectView==='student'?'':'active'}" data-collect-view="date">날짜순</button>
+                    <button type="button" class="${state.collectView==='student'?'active':''}" data-collect-view="student">학생별</button>
+                </div>
+                ${['all',...CATEGORIES].map(category=>`<button type="button" class="journal-chip${(state.collectCategory||'all')===category?' on':''}" data-collect-category-pick="${category}">${category==='all'?'전체':category}</button>`).join('')}
+                <input type="search" id="journal-collect-query" placeholder="🔍 내용·이름 검색" value="${esc(state.collectQuery||'')}" autocomplete="off">
+            </div>`:''}
         </div>`;
     }
 
@@ -397,10 +468,20 @@
         if(event.target.closest('[data-collect-close]')){closeCollect();return;}
         const collectType=event.target.closest('[data-collect-type]');if(collectType){state.collectType=collectType.dataset.collectType;renderCollect();return;}
         const collectMode=event.target.closest('[data-collect-mode]');if(collectMode){state.collectMode=collectMode.dataset.collectMode;renderCollect();return;}
+        const collectView=event.target.closest('[data-collect-view]');if(collectView){state.collectView=collectView.dataset.collectView;renderCollect();return;}
+        const collectCategory=event.target.closest('[data-collect-category-pick]');if(collectCategory){state.collectCategory=collectCategory.dataset.collectCategoryPick;renderCollect();return;}
+        const collectStudent=event.target.closest('[data-collect-student-pick]');if(collectStudent){state.collectStudent=collectStudent.dataset.collectStudentPick;loadCollectList();return;}
+        const collectExport=event.target.closest('[data-collect-export]');if(collectExport){exportCounselExcel(collectExport.dataset.collectExport);return;}
         const collectSave=event.target.closest('[data-collect-save]');if(collectSave){await saveCollectCard(collectSave.closest('.journal-collect-card'));return;}
         const collectDelete=event.target.closest('[data-collect-delete]');if(collectDelete){await deleteCollectItem(collectDelete.closest('.journal-collect-card'));return;}
     });
     document.addEventListener('input',event=>{if(event.target?.id==='journal-notice-text'){renderNoticeChecks();return;}const row=event.target.closest?.('[data-counsel-row]');if(row)updateRelated(row);});
+    let collectQueryTimer=null;
+    document.addEventListener('input',event=>{
+        if(event.target?.id!=='journal-collect-query')return;
+        state.collectQuery=event.target.value;clearTimeout(collectQueryTimer);
+        collectQueryTimer=setTimeout(()=>{loadCollectList();},250);
+    });
     document.addEventListener('change',event=>{
         if(!event.target.closest('#tab-class-ops'))return;
         if(event.target.id==='journal-collect-month'){state.collectMonth=event.target.value;loadCollectList();return;}

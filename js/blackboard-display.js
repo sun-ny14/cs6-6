@@ -143,6 +143,21 @@
                 endTime:times.endTime || state.legacySchedule[name]?.endTime || DEFAULTS[name].endTime
             };
         });
+        // 하교 시작: 관리 화면에서 직접 입력한 시각이 있으면 그 시각. 없으면, 수업을 뺀 날에 한해
+        // 남은 일정이 끝나는 시각(기본 하교 시간보다 이르면)으로 앞당긴다.
+        const dismissal = schedule['하교'];
+        if (dismissal) {
+            const own = /^\d{1,2}:\d{2}$/.test(String(dismissal.dismissalStart || '')) ? dismissal.dismissalStart : '';
+            if (own) {
+                dismissal.startTime = own;
+            } else if (PERIODS.some(name => name !== '하교' && schedule[name].removed === true)) {
+                const ends = PERIODS.filter(name => name !== '하교' && schedule[name].removed !== true)
+                    .map(name => toMinutes(schedule[name].endTime)).filter(Number.isFinite);
+                const lastEnd = ends.length ? Math.max(...ends) : null;
+                if (lastEnd !== null && lastEnd < toMinutes(dismissal.startTime)) dismissal.startTime = `${pad(Math.floor(lastEnd / 60))}:${pad(lastEnd % 60)}`;
+            }
+            if (toMinutes(dismissal.endTime) <= toMinutes(dismissal.startTime)) dismissal.endTime = '23:59';
+        }
         return schedule;
     }
 
@@ -150,7 +165,7 @@
         return PERIODS.map(name => {
             const data = schedule[name];
             return { name, ...data, start:toMinutes(data.startTime), end:toMinutes(data.endTime) };
-        }).filter(item => item.start !== null && item.end !== null && item.end > item.start);
+        }).filter(item => item.removed !== true && item.start !== null && item.end !== null && item.end > item.start);
     }
 
     function getMode(nowMinutes, schedule) {
@@ -275,7 +290,7 @@
     }
 
     function renderTimeline(activeName, schedule) {
-        document.getElementById('timeline').innerHTML = PERIODS.map(name => {
+        document.getElementById('timeline').innerHTML = PERIODS.filter(name => schedule[name].removed !== true).map(name => {
             const data = schedule[name];
             const manual = name === state.manualPeriodName;
             return `<button type="button" class="period-chip${name === activeName ? ' is-active' : ''}${manual ? ' is-manual' : ''}" data-period-name="${name}" title="클릭하여 ${name} 화면 보기"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(data.startTime || '--:--')} · ${escapeHtml(data.subject || name)}</span></button>`;
@@ -450,7 +465,7 @@
         const savedMessage=String(state.dismissalNotes?.[today]?.teacherMessage||state.dismissalNotes?.[today]?.manualIncomplete||'').trim();
         const manual=savedMessage||scheduledMessage;
         const manualBody=state.canEdit?`<textarea class="dismissal-input" data-dismissal-note data-note-date="${today}" placeholder="하교 전 학생들에게 전달할 내용을 적으세요.">${escapeHtml(manual)}</textarea><div class="dismissal-status" data-dismissal-status>입력을 멈추면 자동 저장됩니다.</div>`:`<div class="dismissal-view">${manual?escapeHtml(manual):'전달사항 없음'}</div>`;
-        return `<div class="dismissal-board"><div class="state-kicker">6교시 이후</div><h2 class="state-title">🏠 하교합니다</h2><p class="state-subtitle">아래 번호의 학생은 할 일을 마치고 하교하세요.</p><div class="dismissal-grid rows"><div class="dismissal-top"><section class="dismissal-card clean merged"><h3>🧹 청소 · 📌 1인 1역 미확인</h3><div class="merged-label">청소 미완료</div>${numbersHtml(cleaningIncomplete)}<div class="merged-label">1인 1역 미확인</div>${roleListHtml(roleIncomplete)}</section><section class="dismissal-card task"><h3>📝 필수 과제 미완료</h3>${assignmentHtml}</section>${tomorrowCard}</div><section class="dismissal-card manual"><h3>📣 교사 전달사항</h3>${manualBody}</section></div></div></div>`;
+        return `<div class="dismissal-board"><div class="state-kicker">하교 시간</div><h2 class="state-title">🏠 하교합니다</h2><p class="state-subtitle">아래 번호의 학생은 할 일을 마치고 하교하세요.</p><div class="dismissal-grid rows"><div class="dismissal-top"><section class="dismissal-card clean merged"><h3>🧹 청소 · 📌 1인 1역 미확인</h3><div class="merged-label">청소 미완료</div>${numbersHtml(cleaningIncomplete)}<div class="merged-label">1인 1역 미확인</div>${roleListHtml(roleIncomplete)}</section><section class="dismissal-card task"><h3>📝 필수 과제 미완료</h3>${assignmentHtml}</section>${tomorrowCard}</div><section class="dismissal-card manual"><h3>📣 교사 전달사항</h3>${manualBody}</section></div></div></div>`;
     }
 
     // 점심시간: 필수 과제 미완료 학생과 교사 전달사항을 보여 준다.

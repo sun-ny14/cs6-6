@@ -160,3 +160,17 @@ test('rules grant anonymous read only to the display path and deny private root 
     assert.match(rules.settings['.write'], /ksosuny@cberi/);
     assert.deepEqual(rules.pointLogs['.indexOn'], ['name', 'timestamp']);
 });
+
+test('projection keeps shortened-day fields (removed period, dismissal start) but drops unknown fields', () => {
+    const shared = project({
+        weeklySchedules: { '2026-12-14': { '2026-12-17': {
+            '5교시': { subject: '체육', removed: true, privateMemo: 'SECRET_MEMO' },
+            '하교': { dismissalStart: '13:40', startTime: '14:50', privateMemo: 'SECRET_MEMO' }
+        } } },
+        baseSchedule: { 4: { '6교시': { removed: true } } }
+    }, '2026-12-17');
+    assert.equal(shared.weeklySchedules['2026-12-14']['2026-12-17']['5교시'].removed, true);
+    assert.equal(shared.weeklySchedules['2026-12-14']['2026-12-17']['하교'].dismissalStart, '13:40');
+    assert.equal(shared.baseSchedule['4']['6교시'].removed, true);
+    assert.doesNotMatch(JSON.stringify(shared), /SECRET_MEMO/);
+});

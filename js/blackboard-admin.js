@@ -68,7 +68,7 @@
         const style = document.createElement('style');
         style.id = 'bb-admin-v2-style';
         style.textContent = `
-            .bb-admin-grid{display:grid;gap:20px}@media(min-width:860px){.bb-admin-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1.6fr);align-items:start}.bb-admin-grid>.bb-panel:not(.bb-panel--notice){order:-1}.bb-admin-grid>.bb-panel--notice{order:0}}.bb-panel{padding:22px;border:1px solid var(--ui-line);border-radius:16px;background:var(--ui-surface);font-family:var(--ui-font-display)}.bb-panel h3{margin:0 0 10px;color:var(--ui-text)}.bb-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bb-toolbar h3{margin:0}.bb-toolbar--between{justify-content:space-between}.bb-toolbar--gap{margin-top:8px}.bb-toolbar--gap-sm{margin-top:12px}.bb-panel--notice{background:var(--ui-gold-soft);border-color:var(--ui-gold-line)}.bb-btn{padding:11px 16px;border:0;border-radius:9px;font-weight:900;cursor:pointer}.bb-btn.primary{background:var(--ui-accent);color:var(--ui-on-accent)}.bb-btn.green{background:var(--ui-good-soft);color:var(--ui-good);box-shadow:inset 0 0 0 1px var(--ui-good-line)}.bb-btn.dark{background:var(--ui-surface);color:var(--ui-accent-deep);box-shadow:inset 0 0 0 1px var(--ui-line-strong)}.bb-btn.light{background:var(--ui-surface-soft);color:var(--ui-accent-deep)}.bb-btn.red{background:transparent;color:var(--ui-bad);box-shadow:inset 0 0 0 1px var(--ui-bad-line)}.bb-btn.red:hover{background:var(--ui-bad-soft)}.bb-toolbar--compact .bb-btn{padding:7px 11px;font-size:12px}.bb-toolbar--compact input[type=date]{font-size:12px;padding:7px 9px;min-height:0}.bb-date-strip{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.bb-day-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}.bb-day-btn{font-size:13.5px!important;padding:9px 4px!important;text-align:center;white-space:nowrap}.bb-date-btn,.bb-day-btn{position:relative;padding:6px 9px;border:2px solid var(--ui-line);border-radius:9px;background:var(--ui-surface);font-weight:850;font-size:12px;cursor:pointer}.bb-date-btn.active,.bb-day-btn.active{border-color:var(--ui-accent);background:var(--ui-accent-soft);color:var(--ui-accent-deep)}.bb-day-btn.is-today::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--ui-gold)}.bb-editor{display:grid;gap:6px;margin-top:10px}.bb-period-row{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-surface-soft)}.bb-period-row strong{flex:none;width:58px;padding-top:9px;font-size:14px}.bb-period-row .bb-subject{flex:none;width:96px}.bb-period-row .bb-action{flex:1;min-width:0;min-height:40px;resize:vertical;field-sizing:content}.bb-move{flex:none;position:relative;cursor:pointer;padding-top:4px}.bb-move input{position:absolute;opacity:0;width:0;height:0}.bb-move span{display:inline-block;padding:6px 10px;border:1.5px solid var(--ui-line);border-radius:999px;background:var(--ui-surface);color:var(--ui-muted);font-size:12px;font-weight:800;white-space:nowrap}.bb-move input:checked+span{border-color:var(--ui-accent);background:var(--ui-accent);color:var(--ui-on-accent)}.bb-move input:focus-visible+span{outline:2px solid var(--ui-accent);outline-offset:2px}@media(max-width:520px){.bb-period-row{flex-wrap:wrap}.bb-period-row .bb-action{flex-basis:100%}}.bb-savebar{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-surface);box-shadow:0 -4px 14px rgba(15,23,42,.08)}.bb-savebar .bb-dirty{flex:none;color:var(--ui-warn);font-size:12.5px;font-weight:800;white-space:nowrap}.bb-period-row input[type=text],.bb-period-row textarea{padding:8px 10px;border:1px solid var(--ui-line-strong);border-radius:8px;font:inherit;box-sizing:border-box}.bb-panel input[type=date],.bb-panel>textarea{padding:10px;border:1px solid var(--ui-line-strong);border-radius:8px;font:inherit;box-sizing:border-box}#bb-week-anchor{width:auto;max-width:160px}.bb-check{display:flex;align-items:center;gap:6px;font-weight:850;white-space:nowrap}.bb-modal{position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.62)}.bb-modal[hidden]{display:none}.bb-modal-dialog{width:min(1100px,96vw);max-height:94vh;overflow:auto;padding:25px;border-radius:20px;background:var(--ui-surface);box-shadow:var(--ui-shadow)}.bb-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.bb-modal-head h2{margin:0}.bb-time-grid{display:grid;grid-template-columns:repeat(2,minmax(320px,1fr));gap:12px;margin:18px 0 24px}.bb-time-row{padding:14px;border-radius:10px;background:var(--ui-surface-soft)}.bb-time-row strong{display:block;margin-bottom:8px}.bb-time-row div{display:grid;grid-template-columns:minmax(145px,1fr) auto minmax(145px,1fr);align-items:center;gap:8px}.bb-time-row input[type=time]{width:100%;min-width:0;padding:10px 12px;box-sizing:border-box;font:inherit}.bb-notebook-grid{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:12px;margin-top:20px}.bb-notebook-day{padding:14px;border-radius:14px;background:var(--ui-surface-soft);border:1px solid var(--ui-line)}.bb-notebook-day h3{margin:0 0 12px;color:var(--ui-text)}.bb-notebook-item{padding:12px;margin-top:9px;border-radius:10px;background:var(--ui-surface);border-left:5px solid var(--ui-accent)}.bb-notebook-item strong,.bb-notebook-item span{display:block}.bb-notebook-item p{margin:7px 0 0;white-space:pre-wrap;line-height:1.45}.bb-status{color:var(--ui-muted);font-weight:800}.bb-empty{padding:28px;border:1px dashed var(--ui-line-strong);border-radius:12px;text-align:center;color:var(--ui-muted);font-weight:800}.bb-empty--error{color:var(--ui-bad)}
+            .bb-admin-grid{display:grid;gap:20px}@media(min-width:860px){.bb-admin-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1.15fr);align-items:start}.bb-admin-grid>.bb-panel:not(.bb-panel--notice){order:-1}.bb-admin-grid>.bb-panel--notice{order:0}}.bb-panel{padding:22px;border:1px solid var(--ui-line);border-radius:16px;background:var(--ui-surface);font-family:var(--ui-font-display)}.bb-panel h3{margin:0 0 10px;color:var(--ui-text)}.bb-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bb-toolbar h3{margin:0}.bb-toolbar--between{justify-content:space-between}.bb-toolbar--gap{margin-top:8px}.bb-toolbar--gap-sm{margin-top:12px}.bb-panel--notice{background:var(--ui-gold-soft);border-color:var(--ui-gold-line)}.bb-btn{padding:11px 16px;border:0;border-radius:9px;font-weight:900;cursor:pointer}.bb-btn.primary{background:var(--ui-accent);color:var(--ui-on-accent)}.bb-btn.green{background:var(--ui-good-soft);color:var(--ui-good);box-shadow:inset 0 0 0 1px var(--ui-good-line)}.bb-btn.dark{background:var(--ui-surface);color:var(--ui-accent-deep);box-shadow:inset 0 0 0 1px var(--ui-line-strong)}.bb-btn.light{background:var(--ui-surface-soft);color:var(--ui-accent-deep)}.bb-btn.red{background:transparent;color:var(--ui-bad);box-shadow:inset 0 0 0 1px var(--ui-bad-line)}.bb-btn.red:hover{background:var(--ui-bad-soft)}.bb-toolbar--compact .bb-btn{padding:7px 11px;font-size:12px}.bb-toolbar--compact input[type=date]{font-size:12px;padding:7px 9px;min-height:0}.bb-date-strip{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.bb-day-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}.bb-day-btn{font-size:13.5px!important;padding:9px 4px!important;text-align:center;white-space:nowrap}.bb-date-btn,.bb-day-btn{position:relative;padding:6px 9px;border:2px solid var(--ui-line);border-radius:9px;background:var(--ui-surface);font-weight:850;font-size:12px;cursor:pointer}.bb-date-btn.active,.bb-day-btn.active{border-color:var(--ui-accent);background:var(--ui-accent-soft);color:var(--ui-accent-deep)}.bb-day-btn.is-today::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--ui-gold)}.bb-editor{display:grid;gap:6px;margin-top:10px}.bb-period-row{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-surface-soft)}.bb-period-row strong{flex:none;width:58px;padding-top:9px;font-size:14px}.bb-period-row .bb-subject{flex:none;width:96px}.bb-period-row .bb-action{flex:1;min-width:0;min-height:40px;resize:vertical;field-sizing:content}.bb-rm-btn{flex:none;padding:6px 10px;border:1.5px solid var(--ui-line);border-radius:999px;background:var(--ui-surface);color:var(--ui-muted);font:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}.bb-rm-btn:hover{border-color:var(--ui-bad);color:var(--ui-bad)}.bb-rm-note,.bb-rm-back{display:none}.bb-period-row.is-removed{align-items:center;border-style:dashed;background:repeating-linear-gradient(135deg,var(--ui-surface-soft),var(--ui-surface-soft) 8px,var(--ui-surface) 8px,var(--ui-surface) 16px)}.bb-period-row.is-removed>*:not(strong):not(.bb-rm-note):not(.bb-rm-back){display:none}.bb-period-row.is-removed strong{padding-top:0;color:var(--ui-muted);text-decoration:line-through}.bb-period-row.is-removed .bb-rm-note{display:block;flex:1;color:var(--ui-muted);font-size:13.5px;font-weight:700}.bb-period-row.is-removed .bb-rm-back{display:inline-block;flex:none;padding:6px 12px;border:1.5px solid var(--ui-accent);border-radius:999px;background:var(--ui-accent-soft);color:var(--ui-accent-deep);font:inherit;font-size:12px;font-weight:800;cursor:pointer}.bb-dismiss{flex:none;display:flex;flex-direction:column;gap:2px;padding-top:0}.bb-dismiss span{font-size:11px;font-weight:800;color:var(--ui-muted)}.bb-dismiss input{padding:6px 8px;border:1px solid var(--ui-line-strong);border-radius:8px;font:inherit;font-size:13px}.bb-short-bar{margin-top:12px;padding:12px;border:1.5px solid var(--ui-accent);border-radius:12px;background:var(--ui-accent-soft)}.bb-short-bar b{display:block;color:var(--ui-accent-deep)}.bb-short-bar .bb-status{margin:4px 0 8px;font-size:12.5px}.bb-short-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.bb-short-row button{padding:7px 12px;border:1.5px solid var(--ui-line);border-radius:9px;background:var(--ui-surface);color:var(--ui-text);font:inherit;font-size:13px;font-weight:800;cursor:pointer}.bb-short-row button:hover{border-color:var(--ui-accent)}.bb-short-row.is-scope button{border-radius:999px;color:var(--ui-muted)}.bb-short-row.is-scope button.on{background:var(--ui-accent);border-color:var(--ui-accent);color:var(--ui-on-accent)}.bb-move{flex:none;position:relative;cursor:pointer;padding-top:4px}.bb-move input{position:absolute;opacity:0;width:0;height:0}.bb-move span{display:inline-block;padding:6px 10px;border:1.5px solid var(--ui-line);border-radius:999px;background:var(--ui-surface);color:var(--ui-muted);font-size:12px;font-weight:800;white-space:nowrap}.bb-move input:checked+span{border-color:var(--ui-accent);background:var(--ui-accent);color:var(--ui-on-accent)}.bb-move input:focus-visible+span{outline:2px solid var(--ui-accent);outline-offset:2px}@media(max-width:520px){.bb-period-row{flex-wrap:wrap}.bb-period-row .bb-action{flex-basis:100%}}.bb-savebar{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-surface);box-shadow:0 -4px 14px rgba(15,23,42,.08)}.bb-savebar .bb-dirty{flex:none;color:var(--ui-warn);font-size:12.5px;font-weight:800;white-space:nowrap}.bb-period-row input[type=text],.bb-period-row textarea{padding:8px 10px;border:1px solid var(--ui-line-strong);border-radius:8px;font:inherit;box-sizing:border-box}.bb-panel input[type=date],.bb-panel>textarea{padding:10px;border:1px solid var(--ui-line-strong);border-radius:8px;font:inherit;box-sizing:border-box}#bb-week-anchor{width:auto;max-width:160px}.bb-check{display:flex;align-items:center;gap:6px;font-weight:850;white-space:nowrap}.bb-modal{position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.62)}.bb-modal[hidden]{display:none}.bb-modal-dialog{width:min(1100px,96vw);max-height:94vh;overflow:auto;padding:25px;border-radius:20px;background:var(--ui-surface);box-shadow:var(--ui-shadow)}.bb-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.bb-modal-head h2{margin:0}.bb-time-grid{display:grid;grid-template-columns:repeat(2,minmax(320px,1fr));gap:12px;margin:18px 0 24px}.bb-time-row{padding:14px;border-radius:10px;background:var(--ui-surface-soft)}.bb-time-row strong{display:block;margin-bottom:8px}.bb-time-row div{display:grid;grid-template-columns:minmax(145px,1fr) auto minmax(145px,1fr);align-items:center;gap:8px}.bb-time-row input[type=time]{width:100%;min-width:0;padding:10px 12px;box-sizing:border-box;font:inherit}.bb-notebook-grid{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:12px;margin-top:20px}.bb-notebook-day{padding:14px;border-radius:14px;background:var(--ui-surface-soft);border:1px solid var(--ui-line)}.bb-notebook-day h3{margin:0 0 12px;color:var(--ui-text)}.bb-notebook-item{padding:12px;margin-top:9px;border-radius:10px;background:var(--ui-surface);border-left:5px solid var(--ui-accent)}.bb-notebook-item strong,.bb-notebook-item span{display:block}.bb-notebook-item p{margin:7px 0 0;white-space:pre-wrap;line-height:1.45}.bb-status{color:var(--ui-muted);font-weight:800}.bb-empty{padding:28px;border:1px dashed var(--ui-line-strong);border-radius:12px;text-align:center;color:var(--ui-muted);font-weight:800}.bb-empty--error{color:var(--ui-bad)}
             .bb-assignment-form{display:grid;grid-template-columns:1.2fr 1fr auto auto;gap:10px;align-items:center}.bb-assignment-form input{padding:11px;border:1px solid var(--ui-line-strong);border-radius:8px}.bb-assignment-form textarea{grid-column:1/-1}.bb-required-check{display:flex;gap:7px;align-items:center;padding:10px;border-radius:8px;background:var(--ui-warn-soft);color:var(--ui-bad);font-weight:900;white-space:nowrap}.bb-assignment-list{display:grid;gap:10px;margin-top:16px}.bb-assignment-row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:15px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-surface-soft)}.bb-assignment-row strong,.bb-assignment-row span{display:block}.bb-assignment-row p{margin:8px 0 0;white-space:pre-wrap}.bb-student-checks{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.bb-student-check{min-width:58px;padding:9px;border:2px solid var(--ui-gold-line);border-radius:9px;background:var(--ui-gold-soft);color:var(--ui-gold);font-weight:900;cursor:pointer}.bb-student-check.is-done{border-color:var(--ui-good);background:var(--ui-good);color:var(--ui-on-accent);text-decoration:line-through}
             #bb-save-week,#bb-save-settings{width:100%;padding:16px}#bb-save-week{flex:1;width:auto;margin:0;padding:12px}#bb-save-settings{margin-top:18px}#bb-settings-content>h3:first-of-type{margin-top:24px}
 
@@ -84,16 +84,22 @@
 
     // 교시 하나를 한 줄로: 교시 이름 · 과목 · 이동수업 · 화면 안내 문구.
     // 아침·점심·청소·하교는 과목이 없으므로 과목칸을 두지 않는다.
+    // 교시 하나를 한 줄로: 교시 이름 · 과목 · 이동수업 · 화면 안내 문구.
+    // 수업이 없는 교시는 "수업 없음"으로 빼 두면 전자칠판에서 건너뛴다(입력한 내용은 그대로 보관).
+    // 하교 줄에는 하교 시작 시각을 직접 넣는 칸이 있다(비우면 기본 하교 시간).
     function periodEditorHtml(schedule) {
         return PERIODS.map(name => {
             const item = schedule[name] || DEFAULTS[name];
             const isClass = isClassPeriod(name);
             const subject = item.subject && item.subject !== name ? item.subject : '';
-            return `<section class="bb-period-row">
+            const removed = isClass && item.removed === true;
+            return `<section class="bb-period-row${removed ? ' is-removed' : ''}" data-period="${name}">
                 <strong>${name}</strong>
                 ${isClass ? `<input type="text" class="bb-subject" data-period="${name}" value="${esc(subject)}" placeholder="과목명">` : ''}
                 ${isClass ? `<label class="bb-move" title="이동수업이면 눌러서 켜세요"><input type="checkbox" class="bb-moving" data-period="${name}" ${item.isMovingClass?'checked':''}><span>🚶 이동</span></label>` : ''}
+                ${name === '하교' ? `<label class="bb-dismiss" title="비워 두면 기본 하교 시간(${esc(timeFor('하교').startTime)})입니다"><span>하교 시작</span><input type="time" class="bb-dismiss-start" value="${esc(item.dismissalStart || '')}"></label>` : ''}
                 <textarea class="bb-action" data-period="${name}" rows="1" placeholder="화면 안내 문구${isClass?' (선택)':''}">${esc(item.action || '')}</textarea>
+                ${isClass ? `<button type="button" class="bb-rm-btn" data-rm-toggle="${name}">🚫 수업 없음</button><span class="bb-rm-note">수업 없음 — 전자칠판에서 건너뜁니다</span><button type="button" class="bb-rm-back" data-rm-toggle="${name}">↩ 다시 넣기</button>` : ''}
             </section>`;
         }).join('');
     }
@@ -109,8 +115,35 @@
                 showLearningNote:Boolean(old.showLearningNote),
                 learningNote:String(old.learningNote || '').trim()
             };
+            if (isClassPeriod(name)) {
+                result[name].removed = Boolean(container.querySelector(`.bb-period-row[data-period="${name}"]`)?.classList.contains('is-removed'));
+            } else if (name === '하교') {
+                result[name].dismissalStart = String(container.querySelector('.bb-dismiss-start')?.value || '');
+            }
         });
         return result;
+    }
+
+    // 수업을 뺀 뒤 남은 일정 중 마지막 일정이 끝나는 시각 = 자동으로 채울 하교 시작 시각.
+    function autoDismissalStart(removedNames) {
+        const left = PERIODS.filter(name => name !== '하교' && !removedNames.includes(name));
+        return left.length ? timeFor(left[left.length - 1]).endTime : '';
+    }
+    // 편집 중인 줄들에서 수업 없음을 켜고 끈 뒤, 하교 시작 칸을 그에 맞게 채운다(직접 고칠 수 있다).
+    function toggleRemoved(editor, name) {
+        const row = editor.querySelector(`.bb-period-row[data-period="${name}"]`);
+        if (!row) return;
+        row.classList.toggle('is-removed');
+        const removedNames = Array.from(editor.querySelectorAll('.bb-period-row.is-removed')).map(el => el.dataset.period);
+        const start = editor.querySelector('.bb-dismiss-start');
+        if (start) start.value = removedNames.length ? autoDismissalStart(removedNames) : '';
+    }
+    // 하루치 시간표 객체에 "빠진 교시 목록"을 그대로 적용한다(목록에 없는 수업 교시는 다시 넣는다).
+    function applyRemoved(day, removedNames) {
+        PERIODS.filter(isClassPeriod).forEach(name => {
+            day[name] = { ...(day[name] || DEFAULTS[name]), removed: removedNames.includes(name) };
+        });
+        day['하교'] = { ...(day['하교'] || DEFAULTS['하교']), dismissalStart: removedNames.length ? autoDismissalStart(removedNames) : '' };
     }
 
     function normalizeNotice(value) {
@@ -236,6 +269,21 @@
                 <div class="bb-toolbar bb-toolbar--between"><h3>🗓️ 주간 시간표</h3><button class="bb-btn dark" id="bb-open-settings">⚙️ 교시 시간·기본 시간표 설정</button></div>
                 <div class="bb-toolbar bb-toolbar--gap bb-toolbar--compact"><input type="date" id="bb-week-anchor" value="${state.selectedWeekStart}"><button class="bb-btn light" id="bb-load-week">해당 주 열기</button><button class="bb-btn green" id="bb-copy-base">기본 시간표 불러오기</button><button class="bb-btn dark" id="bb-view-notebook">📖 주간 배움공책 &amp; 메모 모아보기</button><strong id="bb-week-label"></strong></div>
                 <div class="bb-day-tabs" id="bb-week-day-tabs"></div><div class="bb-editor" id="bb-week-editor"></div>
+                <div class="bb-short-bar" id="bb-short-bar">
+                    <b>✂️ 단축수업</b>
+                    <p class="bb-status">수업이 없는 교시를 빼면 전자칠판에서 건너뛰고, 하교 시작도 남은 일정이 끝나는 시각으로 맞춰져요(하교 줄에서 직접 고칠 수 있어요). 이 버튼은 빠질 교시를 한 번에 정해요.</p>
+                    <div class="bb-short-row">
+                        <button type="button" data-short="5교시,6교시">5·6교시 빼기</button>
+                        <button type="button" data-short="6교시">6교시만 빼기</button>
+                        <button type="button" data-short="">모두 다시 넣기</button>
+                    </div>
+                    <div class="bb-short-row is-scope" id="bb-short-scope">
+                        <button type="button" data-short-scope="day" class="on">이 날만</button>
+                        <button type="button" data-short-scope="week">이 주 전체</button>
+                        <button type="button" data-short-scope="base">매주 (기본 시간표)</button>
+                    </div>
+                    <p class="bb-status" style="margin:0">이 날만·이 주 전체는 아래 저장 버튼을 눌러야 반영돼요. 매주는 바로 기본 시간표에 저장돼요(이미 저장한 주는 그대로예요).</p>
+                </div>
                 <div class="bb-savebar"><span class="bb-dirty" id="bb-week-dirty" hidden>● 저장 안 한 변경이 있어요</span><button class="bb-btn primary" id="bb-save-week">💾 이 주 시간표 저장</button></div>
             </section>
         </div>`;
@@ -246,6 +294,12 @@
         // 관리 탭을 다시 열어도 클릭 핸들러가 중복 등록되지 않게 교체합니다.
         container.oninput = event => { if (event.target.closest('#bb-week-editor')) setWeekDirty(true); };
         container.onclick = async event => {
+            const rmToggle = event.target.closest('[data-rm-toggle]');
+            if (rmToggle) { toggleRemoved(document.getElementById('bb-week-editor'), rmToggle.dataset.rmToggle); setWeekDirty(true); return; }
+            const scopeBtn = event.target.closest('[data-short-scope]');
+            if (scopeBtn) { state.shortScope = scopeBtn.dataset.shortScope; document.querySelectorAll('[data-short-scope]').forEach(btn => btn.classList.toggle('on', btn === scopeBtn)); return; }
+            const shortBtn = event.target.closest('[data-short]');
+            if (shortBtn) { await applyShortening(shortBtn.dataset.short ? shortBtn.dataset.short.split(',') : []); return; }
             const noticeDay = event.target.closest('[data-notice-date]');
             if (noticeDay) { selectNoticeDate(noticeDay.dataset.noticeDate); return; }
             if (event.target.closest('#bb-notice-prev')) { moveNoticeMonth(-1); return; }
@@ -270,6 +324,35 @@
         };
         document.getElementById('bb-notice-text').addEventListener('input',()=>{captureNoticeDraft();renderNoticeChecks();});
         document.getElementById('bb-notice-home-checks').addEventListener('change',captureNoticeDraft);
+    }
+    // 단축수업 버튼: 빠질 교시 목록을 고른 범위(이 날 / 이 주 / 매주 기본 시간표)에 적용한다.
+    async function applyShortening(removedNames) {
+        const scope = state.shortScope || 'day';
+        const label = removedNames.length ? `${removedNames.join('·')}을(를) 뺀` : '모든 수업을 다시 넣은';
+        captureWeekDay();
+        if (scope === 'base') {
+            if (!confirm(`매주 월~금 기본 시간표를 ${label} 상태로 바꾸고 바로 저장합니다.\n이미 저장해 둔 주는 그대로입니다. 계속할까요?`)) return;
+            WEEKDAYS.forEach(day => {
+                const base = state.baseSchedule[day.key] = state.baseSchedule[day.key] || {};
+                applyRemoved(base, removedNames);
+            });
+            try {
+                await db.ref('blackboard/baseSchedule').set(state.baseSchedule);
+            } catch (error) {
+                console.error('기본 시간표 저장 실패:', error);
+                alert('기본 시간표를 저장하지 못했습니다. 로그인 상태를 확인해 주세요.');
+                return;
+            }
+            renderWeekEditor();
+            alert('매주 기본 시간표에 반영했습니다.');
+            return;
+        }
+        const dates = scope === 'week' ? WEEKDAYS.map((day, index) => addDays(state.selectedWeekStart, index)) : [state.selectedWeekDate];
+        dates.forEach(date => {
+            const day = state.week[date] = state.week[date] || baseForDay(dayKey(date));
+            applyRemoved(day, removedNames);
+        });
+        renderWeekEditor(); renderWeekTabs(); setWeekDirty(true);
     }
     async function loadWeek(weekStart) {
         const snapshot=await db.ref(`blackboard/weeklySchedules/${weekStart}`).once('value');
@@ -395,7 +478,7 @@
         const modal=ensureModal(); const content=modal.querySelector('#bb-settings-content');
         content.innerHTML=`<h3>⏰ 교시 시간 설정</h3><div class="bb-time-grid">${PERIODS.map(name=>{const time=timeFor(name);return `<div class="bb-time-row"><strong>${name}</strong><div><input type="time" class="bb-time-start" data-period="${name}" value="${time.startTime}"><span>~</span><input type="time" class="bb-time-end" data-period="${name}" value="${time.endTime}"></div></div>`;}).join('')}</div>
             <h3>📚 월~금 기본 시간표</h3><p class="bb-status">이동수업은 여기에서 체크하면 매주 그대로 복사됩니다.</p><div class="bb-day-tabs">${WEEKDAYS.map(day=>`<button class="bb-day-btn${day.key===state.selectedBaseDay?' active':''}" data-base-day="${day.key}">${day.label}요일</button>`).join('')}</div><div class="bb-editor" id="bb-base-editor"></div><button class="bb-btn primary" id="bb-save-settings">기본 설정 저장</button>`;
-        content.onclick=async event=>{const day=event.target.closest('[data-base-day]');if(day){captureBaseDay();state.selectedBaseDay=day.dataset.baseDay;renderBaseEditor();}if(event.target.closest('#bb-save-settings'))await saveSettings();};
+        content.onclick=async event=>{const rm=event.target.closest('[data-rm-toggle]');if(rm){toggleRemoved(document.getElementById('bb-base-editor'),rm.dataset.rmToggle);return;}const day=event.target.closest('[data-base-day]');if(day){captureBaseDay();state.selectedBaseDay=day.dataset.baseDay;renderBaseEditor();}if(event.target.closest('#bb-save-settings'))await saveSettings();};
         renderBaseEditor(); modal.hidden=false; document.body.style.overflow='hidden';
     }
     function closeSettings() { const modal=document.getElementById('bb-settings-modal');if(modal)modal.hidden=true;document.body.style.overflow=''; }
