@@ -9,7 +9,7 @@
 // 간격을 늘려가며 다시 시도한다.
 (function () {
     'use strict';
-    const SRC = 'js/blackboard-share.js?v=20261005-share-shared-users-1';
+    const SRC = 'js/blackboard-share.js?v=20261216-short-day-1';
     let attempt = 0;
 
     function load() {

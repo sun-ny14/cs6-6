@@ -32,10 +32,10 @@
         return Object.fromEntries(periods.filter(name => raw?.[name]).map(name => {
             const item = raw[name];
             const result = {};
-            ['subject', 'action', 'startTime', 'endTime', 'learningNote'].forEach(key => {
+            ['subject', 'action', 'startTime', 'endTime', 'learningNote', 'dismissalStart'].forEach(key => {
                 if (Object.hasOwn(item, key)) result[key] = text(item[key]);
             });
-            ['isMovingClass', 'showLearningNote'].forEach(key => {
+            ['isMovingClass', 'showLearningNote', 'removed'].forEach(key => {
                 if (Object.hasOwn(item, key)) result[key] = !!item[key];
             });
             return [name, result];
