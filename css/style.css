@@ -2835,3 +2835,8 @@ body.role-student textarea::placeholder { color: var(--ui-faint); }
 .checkin-card .seat-mood-badge{position:absolute;top:4px;right:7px;font-size:1.3rem;line-height:1;z-index:1}
 .checkin-card .seat-mood-lock{position:absolute;top:6px;left:8px;font-size:.7rem;opacity:.8;z-index:1}
 .checkin-card.is-mood-hard{box-shadow:0 0 0 3px var(--ui-bad,#e74c3c)}
+
+/* 학급 놀이 탭 */
+#class-games-frame{display:block;width:100%;height:calc(100vh - 48px);height:calc(100dvh - 48px);min-height:560px;border:0;border-radius:20px;background:#ffcf33}
+/* 떠 있는 버튼이 윷놀이 조작 버튼을 가리지 않게 이 탭에서는 숨긴다 */
+body:has(#tab-games.active) .floating-fab{display:none!important}

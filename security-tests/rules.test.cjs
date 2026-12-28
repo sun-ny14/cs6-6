@@ -56,3 +56,22 @@ test('orders must be filtered to the authenticated owner',async()=>{
  await assertSucceeds(get(query(ref(student,'orders'),orderByChild('user'),equalTo('학생'))));
  await assertFails(get(query(ref(student,'orders'),orderByChild('user'),equalTo('친구'))));
 });
+
+test('yut: only the teacher creates and closes rooms; no-login students can only join and play',async()=>{
+ const room='yut/ABCDE',member={n:'하늘',d:'DEVICE',t:1};
+ await assertFails(set(ref(anonymous,room),{meta:{mode:'vs'},boards:{b0:{i:0}}}));
+ await assertFails(set(ref(student,room),{meta:{mode:'vs'},boards:{b0:{i:0}}}));
+ await assertFails(set(ref(anonymous,`${room}/boards/b0/sides/s0/members/ABCDEFGH`),member));
+ await assertSucceeds(set(ref(teacher,room),{meta:{mode:'vs'},boards:{b0:{i:0}}}));
+ await assertSucceeds(get(ref(anonymous,room)));
+ await assertFails(get(ref(anonymous,'yut')));
+ await assertSucceeds(set(ref(anonymous,`${room}/boards/b0/sides/s0/members/ABCDEFGH`),member));
+ await assertFails(set(ref(anonymous,`${room}/boards/b0/sides/s0/members/ABCDEFGH`),{...member,n:'바꿈'}));
+ await assertFails(set(ref(anonymous,`${room}/boards/b0/sides/s0/members/ABCDEFGJ`),{...member,n:'가'.repeat(13)}));
+ await assertSucceeds(set(ref(anonymous,`${room}/boards/b0/game`),{v:1,s:'{}'}));
+ await assertFails(set(ref(anonymous,`${room}/boards/b0/game`),{v:3,s:'{}'}));
+ await assertSucceeds(set(ref(anonymous,`${room}/boards/b0/game`),{v:2,s:'{}'}));
+ await assertFails(set(ref(anonymous,`${room}/meta/pieces`),1));
+ await assertFails(remove(ref(anonymous,room)));
+ await assertSucceeds(remove(ref(teacher,room)));
+});

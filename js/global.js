@@ -303,6 +303,11 @@ if(typeof renderHeroes==='function'){
     }
 
 
+    if(t==='games'&&typeof window.initClassGamesTab==='function'){
+        window.initClassGamesTab();
+    }
+
+
     if(t==='class-ops'&&typeof window.initClassOpsPane==='function'){
         window.initClassOpsPane();
     }

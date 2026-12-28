@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poor+Story&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 
-<link rel="stylesheet" href="css/style.css?v=20261130-grade-default-1">
+<link rel="stylesheet" href="css/style.css?v=20261228-yut-1">
 <link rel="stylesheet" href="css/classroom-dashboard.css?v=20261006-self-badge-1">
 <link rel="stylesheet" href="css/card-effects.css?v=20261103-fx-1">
 
@@ -121,6 +121,10 @@
 
         <button id="btn-housing">
             🏰 방
+        </button>
+
+        <button id="btn-games">
+            🎲 학급 놀이
         </button>
 
         <div class="nav-section" id="nav-admin-section" hidden>선생님 메뉴</div>
@@ -553,6 +557,11 @@
 
         </section>
 
+        <!-- 학급 놀이: 윷놀이(yut/index.html)를 이 탭 안에서 연다 -->
+        <section id="tab-games" class="tab-content">
+            <iframe id="class-games-frame" title="윷놀이" allow="fullscreen; accelerometer; gyroscope; screen-wake-lock"></iframe>
+        </section>
+
         <!-- 9. 청소 -->
         <section id="tab-cleaning" class="tab-content">
 
@@ -734,7 +743,8 @@
 <script src="js/mood.js?v=20261104-teacher-exempt-1"></script>
 <script src="js/checkin-password.js?v=20260915-connected-fix-1"></script>
 <script src="js/blackboard-share.js?v=20261216-short-day-1"></script>
-<script src="js/global.js?v=20261104-cheer-1"></script>
+<script src="js/class-games.js?v=20261228-yut-1"></script>
+<script src="js/global.js?v=20261228-yut-1"></script>
 <script src="js/home-dashboard.js?v=20261103-archive-board-1"></script>
 <script src="js/auth.js?v=20261116-absent-board-1"></script>
 <script src="js/checkin-seat.js?v=20261116-absent-board-1"></script>
@@ -753,7 +763,7 @@
 <script src="js/cleaning.js?v=20261116-absent-board-1"></script>
 <script src="js/daily-briefing.js?v=20261022-archive-keep-1"></script>
 <script src="js/absence-docs.js?v=20261112-easy-ui-1"></script>
-<script src="js/inline-handlers.js?v=20261008-open-fix-1"></script>
+<script src="js/inline-handlers.js?v=20261228-yut-1"></script>
 
 </body>
 </html>

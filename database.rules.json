@@ -193,6 +193,37 @@
       ".read": "auth != null",
       ".write": "auth != null && auth.token.email == 'ksosuny@cberi.go.kr'"
     },
+    "yut": {
+      "$room": {
+        ".read": "$room.matches(/^[A-Z2-9]{5}$/)",
+        ".write": "auth != null && auth.token.email == 'ksosuny@cberi.go.kr' && $room.matches(/^[A-Z2-9]{5}$/)",
+        "boards": {
+          "$board": {
+            "game": {
+              ".write": "newData.exists() && data.parent().child('i').exists()",
+              ".validate": "newData.hasChildren(['v', 's'])",
+              "v": { ".validate": "newData.isNumber() && newData.val() == (data.exists() ? data.val() + 1 : 1)" },
+              "s": { ".validate": "newData.isString() && newData.val().length < 20000" },
+              "$other": { ".validate": false }
+            },
+            "sides": {
+              "$side": {
+                "members": {
+                  "$member": {
+                    ".write": "$side.matches(/^s[0-7]$/) && $member.matches(/^[A-Z2-9]{8}$/) && root.child('yut').child($room).child('boards').child($board).child('i').exists() && (!data.exists() || !newData.exists())",
+                    ".validate": "newData.hasChildren(['n', 'd', 't'])",
+                    "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12" },
+                    "d": { ".validate": "newData.isString() && newData.val().length <= 20" },
+                    "t": { ".validate": "newData.isNumber()" },
+                    "$other": { ".validate": false }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "blackboardDisplay": {
       ".read": true,
       ".write": "auth != null && auth.token.email == 'ksosuny@cberi.go.kr'",
