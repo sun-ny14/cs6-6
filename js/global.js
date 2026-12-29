@@ -161,6 +161,7 @@ function showTab(t, housingOwner){
         'blackboard-admin',
         'attendance-admin',
         'class-ops',
+        'games',
         'admin'
     ];
 
