@@ -161,6 +161,7 @@ function showTab(t, housingOwner){
         'blackboard-admin',
         'attendance-admin',
         'class-ops',
+        'games',
         'admin'
     ];
 
@@ -300,6 +301,11 @@ if(typeof renderHeroes==='function'){
 
     if(t==='assignments'&&typeof initAssignmentsTab==='function'){
         initAssignmentsTab();
+    }
+
+
+    if(t==='games'&&typeof window.initClassGamesTab==='function'){
+        window.initClassGamesTab();
     }
 
 

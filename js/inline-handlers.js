@@ -52,6 +52,7 @@ bindClick('btn-student-checkin',()=>showTab('student-checkin'));
 bindClick('btn-assignments',()=>{showTab('assignments');initAssignmentsTab();});
 bindClick('btn-points',()=>showTab('points'));
 bindClick('btn-housing',()=>showTab('housing'));
+bindClick('btn-games',()=>showTab('games'));
 bindClick('btn-attendance-admin',()=>showTab('attendance-admin'));
 bindClick('btn-blackboard-admin',()=>{showTab('blackboard-admin');initBlackboardAdmin();});
 bindClick('btn-class-ops',()=>openClassOpsEntry());
