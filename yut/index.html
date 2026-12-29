@@ -36,6 +36,8 @@ header h1{font-size:28px}header .code{font-size:24px;letter-spacing:.08em}header
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 12px;border-radius:99px;background:var(--ok);font-size:17px}
 .chip button{min-height:30px;padding:0 6px;border:0;background:none}
+.chip[data-w]{cursor:pointer;user-select:none;border:3px solid transparent}.chip.sel{background:var(--ink);color:#fff;border-color:var(--ink)}.chip.sel button{color:#fff}
+#open[aria-pressed=false]{background:var(--red);color:#fff}
 /* 놀이 화면 */
 .play{max-width:1320px;margin:0 auto;padding:0 16px 24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:16px;align-items:start}
 .bd{background:#fff;border-radius:24px;padding:8px;max-width:min(100%,calc(100vh - 90px));width:100%;margin:0 auto}
@@ -1471,6 +1473,16 @@ function cleanState(x){
     return out;
   }catch{return null}
 }
+/* 자동 진행: 윷 결과대로 말을 알아서 움직인다. 잡기 > 나기 > 업기 > 앞선 말 순서로 고른다. */
+function bestMove(st){
+  let best=null;
+  st.pend.forEach((v,pi)=>Rules.options(st,v).forEach((o,oi)=>{
+    const score=(o.cap?1000+o.cap*100:0)+(o.fin?600:0)+(o.join?120:0)+(o.fin?0:o.h.length*2+([5,10,23].includes(o.to)?10:0))+(o.from===null?0:5)-pi*.01;
+    if(!best||score>best.score)best={pi,oi,score};
+  }));
+  return best;
+}
+Rules.best=bestMove;
 Rules.clean=cleanState;
 window.YutRules=Rules;
 
@@ -1482,6 +1494,7 @@ class Net{
   constructor(db,code){this.db=db;this.url=`${db}/${ROOT}/${code}`}
   async get(){const r=await fetch(this.url+'.json');if(!r.ok)throw Error(r.status);return r.json()}
   async put(p,v){const r=await fetch(this.url+(p?'/'+p:'')+'.json'+await authQuery(),{method:v===null?'DELETE':'PUT',body:v===null?undefined:JSON.stringify(v)});if(!r.ok)throw Error(r.status)}
+  async update(o){const r=await fetch(this.url+'.json'+await authQuery(),{method:'PATCH',body:JSON.stringify(o)});if(!r.ok)throw Error(r.status)}
   watch(cb,bad){
     let data=null,es,t;
     const open=()=>{clearTimeout(t);es?.close();es=new EventSource(this.url+'.json');
@@ -1496,6 +1509,7 @@ class Local{
   constructor(code){this.k='yut-room-'+code}
   async get(){return JSON.parse(LS.get(this.k)||'null')}
   async put(p,v){const d=setIn(await this.get(),seg(p),v);d?LS.set(this.k,JSON.stringify(d)):LS.del(this.k);this.cb?.(d)}
+  async update(o){let d=await this.get();for(const k in o)d=setIn(d,seg(k),o[k]);d?LS.set(this.k,JSON.stringify(d)):LS.del(this.k);this.cb?.(d)}
   watch(cb){this.cb=cb;addEventListener('storage',async e=>{if(e.key===this.k)cb(await this.get())});this.get().then(cb)}
 }
 
@@ -1597,13 +1611,15 @@ class View{
       return`<div class="${!st.over&&x===s?'now':''}"><span class="dot" style="background:${COLORS[x]}">${x+1}</span><div>${esc(sideName(room,x))}${r>=0?` · ${r+1}등`:''}${this.mini?'':`<div class="m">${ms.map(m=>!st.over&&x===s&&m.id===c?.id?`<b>${esc(m.n)}</b>`:esc(m.n)).join(', ')||'참가한 학생 없음'}</div>`}</div><div role="img" aria-label="난 말 ${st.pcs[x].filter(p=>p==='F').length}개, 판 위 ${st.pcs[x].filter(p=>p!=='F'&&p.length).length}개">${st.pcs[x].map(p=>`<span class="pc" style="border-color:${COLORS[x]};background:${p==='F'?COLORS[x]:p.length?`linear-gradient(0deg,${COLORS[x]} 50%,#fff 50%)`:'#fff'}"></span>`).join('')}</div></div>`}).join('')+(this.mini?'':'<p class="sub" style="padding:6px 10px 0">빈 동그라미는 대기, 반은 판 위, 꽉 찬 동그라미는 난 말이에요.</p>');
     if(this.mini)return;
     $('.log',this.el).innerHTML=[...st.log].reverse().map(t=>`<li>${esc(t)}</li>`).join('')||'<li>아직 기록이 없어요</li>';
-    const A=$('.act',this.el),thr=can&&st.thr>0,mv=can&&!st.thr&&st.pend.length;let h='',hint='';
+    const A=$('.act',this.el),thr=can&&st.thr>0,mv=can&&!st.thr&&st.pend.length,auto=room.meta.auto!==false&&!st.u;let h='',hint='';
     this.stage.classList.toggle('hot',!!thr&&stu);this.stage.tabIndex=thr&&stu?0:-1;if(!thr)this.disarm();
     const pend=st.pend.map((v,i)=>mv?`<button data-p="${i}" aria-pressed="${i===this.sel}">${NAMES[v]}</button>`:`<span class="chip">${NAMES[v]}</span>`).join('');
     if(st.over)h=`<div class="card">${st.rank.map((x,i)=>`<p style="font-size:${i?20:28}px">${i+1}등 ${esc(sideName(room,x))}</p>`).join('')}</div>`;
     else if(thr){
       h=stu?`<button class="go" data-a="arm" style="font-size:24px;min-height:70px">윷 잡기</button><p class="sub">‘윷 잡기’를 누르고, 태블릿을 두 손으로 꼭 쥔 채 위로 휙 올려요. 윷을 손가락으로 쓸어 올려도 던져져요.</p>`:`<button class="go" data-a="throw">선생님이 대신 던지기</button>`;
       if(pend)h=`<div class="row">모아 둔 윷 ${pend}</div>`+h;
+    }else if(mv&&auto){
+      h='<p class="card">윷 결과대로 말이 자동으로 움직여요…</p>';
     }else if(mv){
       if(!Rules.options(st,st.pend[this.sel]).length)this.sel=Math.max(0,st.pend.findIndex(v=>Rules.options(st,v).length));
       const o=Rules.options(st,st.pend[this.sel]);
@@ -1671,14 +1687,33 @@ function onRoom(d){
     const i=+k.slice(1),a=old?.boards?.[k]?.game,b=d.boards[k].game;
     if(a&&b&&b.v>a.v&&parse({game:a})&&!parse({game:b})?.u)(R.hist[i]??=[]).push(a.s),R.hist[i]=R.hist[i].slice(-30);
   }
-  R.room=d;paintAll();
+  R.room=d;paintAll();autoPlay();
+}
+/* 자동 진행: 쌓인 윷이 있고 움직일 수 있는 말이 있으면 가장 좋은 수를 대신 둔다.
+   교사 화면이 맡고(0.7초 뒤), 교사 화면이 없을 때를 대비해 지금 던진 학생 기기가 6.5초 뒤에 이어받는다.
+   저장소가 버전 번호를 확인하므로 둘이 동시에 둬도 한 번만 반영된다. */
+const autoTimers=new Map();
+function autoPlay(){
+  if(!R?.room?.meta)return;
+  autoTimers.forEach(clearTimeout);autoTimers.clear();
+  if(R.room.meta.auto===false)return;
+  for(let bi=0;bi<R.room.meta.boards;bi++){
+    const b=R.room.boards['b'+bi],st=parse(b);
+    if(!st||st.over||st.u||!st.pend.length||!bestMove(st))continue;
+    if(R.role==='s'&&cur(b,st)?.d!==R.me)continue;
+    const v=st.v;
+    autoTimers.set(bi,setTimeout(()=>{
+      const now=parse(R?.room?.boards?.['b'+bi]);if(!now||now.v!==v||now.u)return; // 그 사이 판이 바뀌었으면 하지 않는다
+      const c=bestMove(now),next=c&&Rules.move(now,c.pi,c.oi);if(next)commit(bi,next);
+    },R.role==='t'?700:6500));
+  }
 }
 function leave(msg){R=null;SS.del('yut-now');history.replaceState(null,'',location.pathname);home();if(msg)toast(msg)}
 let shell='';
 function paintAll(){
   const m=R.room.meta,n=m.boards,started=!!R.room.boards.b0?.game;
   if(R.role==='s'){
-    const my=findMe();if(!my){R.focus=null;shell='';return join()}
+    const my=findMe();if(!my){R.focus=null;shell='';const mine=waitList(R.room).filter(w=>w.d===R.me);return mine.length?waitScreen(mine):join()}
     R.my=my;if(!started)return waiting(my);
     if(R.focus===undefined||R.focus===null)R.focus=my.b;
     if(R.all&&n>1)R.focus=-1;
@@ -1702,41 +1737,64 @@ function netMsg(t){if(t!==undefined)bad=t;const e=$('#net');if(e)e.innerHTML=bad
 function findMe(){for(let b=0;b<R.room.meta.boards;b++)for(let s=0;s<R.room.meta.sides;s++)if(members(R.room.boards['b'+b],s).some(m=>m.d===R.me))return{b,s};return null}
 const linkFor=()=>`${location.href.split(/[?#]/)[0]}?r=${R.code}`;
 
+const waitList=room=>Object.entries(room.wait||{}).map(([id,m])=>({id,...m})).sort((a,c)=>a.t-c.t||(a.id<c.id?-1:1));
 function lobby(){
-  shell='';const m=R.room.meta,on=!!R.room.boards.b0?.game,link=linkFor();let qr='';
+  shell='';const m=R.room.meta,on=!!R.room.boards.b0?.game,link=linkFor(),open=m.open!==false,wl=waitList(R.room);let qr='';
+  R.sel=new Set([...(R.sel||[])].filter(id=>wl.some(w=>w.id===id)));
   try{const q=makeQR(link),n=q.getModuleCount();let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+=`M${x} ${y}h1v1h-1z`;qr=`<svg viewBox="-2 -2 ${n+4} ${n+4}" role="img" aria-label="참가 QR 코드"><path fill="#211a30" d="${p}"/></svg>`}catch{}
+  const playing=(b,s)=>{const g=parse(R.room.boards['b'+b]);return !g||g.order.includes(s)}; // 이미 시작한 판은 놀이에 있는 편만 받는다
   app.innerHTML=`<header><h1>윷놀이</h1><span class="sp"></span>${on?'<button class="go" id="back">윷판으로 돌아가기</button>':''}<button id="close">방 지우기</button></header><div id="net"></div>
-  <div class="lobby"><div class="card stack"><div><p>방 코드</p><p class="big">${esc(R.code)}</p></div>${DB?`<div class="qr">${qr}</div><p class="sub">${esc(link.split('?')[0])}</p>`:'<div class="warn">연습 모드예요. 이 컴퓨터 안에서만 연결돼요.</div>'}<a href="${esc(link)}" target="_blank" rel="noopener">학생 화면 열어 보기</a></div>
-  <div class="stack">${[...Array(m.boards).keys()].map(b=>`${m.boards>1?`<h2>${b+1}모둠</h2>`:''}<div class="teams">${[...Array(m.sides).keys()].map(s=>`<div class="card stack" style="border-top:10px solid ${COLORS[s]}"><h2>${esc(sideName(R.room,s))}</h2><div class="row">${members(R.room.boards['b'+b],s).map(x=>`<span class="chip">${esc(x.n)}<button data-x="boards/b${b}/sides/s${s}/members/${esc(x.id)}" aria-label="${esc(x.n)} 내보내기">✕</button></span>`).join('')||'<span class="sub">기다리는 중</span>'}</div></div>`).join('')}</div>`).join('')}
+  <div class="lobby"><div class="card stack"><div><p>방 코드</p><p class="big">${esc(R.code)}</p></div>${DB?`<div class="qr">${qr}</div><p class="sub">${esc(link.split('?')[0])}</p>`:'<div class="warn">연습 모드예요. 이 컴퓨터 안에서만 연결돼요.</div>'}<a href="${esc(link)}" target="_blank" rel="noopener">학생 화면 열어 보기</a><button id="open" aria-pressed="${open}">${open?'참가 받는 중 · 누르면 닫기':'참가 닫힘 · 누르면 열기'}</button></div>
+  <div class="stack"><div class="card stack"><div class="row"><h2 style="flex:1">대기 중 ${wl.length}명</h2><button id="selall" ${wl.length?'':'disabled'}>모두 고르기</button><button id="bal" ${wl.length?'':'disabled'}>골고루 나누기</button></div>
+    <div class="row">${wl.map(w=>`<span class="chip${R.sel.has(w.id)?' sel':''}" data-w="${esc(w.id)}" role="button" aria-pressed="${R.sel.has(w.id)}">${esc(w.n)}<button data-wx="${esc(w.id)}" aria-label="${esc(w.n)} 지우기">✕</button></span>`).join('')||'<span class="sub">학생이 QR로 들어오면 여기에 이름이 나타나요</span>'}</div>
+    <p class="sub">이름을 눌러 고른 다음, 아래 모둠의 “여기로” 버튼을 눌러요. “골고루 나누기”는 남은 학생을 모든 모둠에 알아서 나눠요.</p></div>
+  ${[...Array(m.boards).keys()].map(b=>`${m.boards>1?`<h2>${b+1}모둠</h2>`:''}<div class="teams">${[...Array(m.sides).keys()].map(s=>`<div class="card stack" style="border-top:10px solid ${COLORS[s]}"><h2>${esc(sideName(R.room,s))}</h2><div class="row">${members(R.room.boards['b'+b],s).map(x=>`<span class="chip">${esc(x.n)}<button data-un="${b}:${s}:${esc(x.id)}" aria-label="${esc(x.n)} 대기로 돌리기">↩</button></span>`).join('')||'<span class="sub">비어 있어요</span>'}</div><button data-to="${b}:${s}" ${R.sel.size&&playing(b,s)?'':'disabled'}>${playing(b,s)?`여기로${R.sel.size?` (${R.sel.size}명)`:''}`:'놀이에 없는 편'}</button></div>`).join('')}</div>`).join('')}
   ${on?'':'<div><button class="go" id="start" style="font-size:26px;padding:14px 40px">윷놀이 시작</button></div>'}</div></div>`;
   netMsg();
   $('#close').onclick=e=>twice(e.target,'한 번 더 누르면 지워져요',async()=>{const s=R.store;SS.del('yut-now');LS.del('yut-t-'+R.code);LS.del('yut-last');try{await s.put('',null)}catch{return toast('방을 지우지 못했어요. 다시 눌러 주세요.')}if(R)leave('방을 지웠어요.')});
   if(on)$('#back').onclick=()=>{R.showLobby=false;paintAll()};
-  else $('#start').onclick=async e=>{e.target.disabled=true;for(let b=0;b<m.boards;b++)await commit(b,Rules.create(sidesFor(b),m.pieces,m.back))};
-  app.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>twice(x,'내보내기?',()=>R.store.put(x.dataset.x,null).catch(()=>toast('내보내지 못했어요.'))));
+  else $('#start').onclick=e=>{const go=async()=>{e.target.disabled=true;for(let b=0;b<m.boards;b++)await commit(b,Rules.create(sidesFor(b),m.pieces,m.back))};
+    wl.length?twice(e.target,`대기 중인 ${wl.length}명은 아직 모둠이 없어요. 한 번 더 누르면 시작`,go):go()};
+  const fail=()=>toast('저장하지 못했어요. 다시 눌러 주세요.');
+  $('#open').onclick=()=>R.store.put('meta/open',!open).catch(fail);
+  $('#selall').onclick=()=>{R.sel=new Set(wl.map(w=>w.id));lobby()};
+  app.querySelectorAll('[data-w]').forEach(x=>x.onclick=e=>{if(e.target.closest('[data-wx]'))return;const id=x.dataset.w;R.sel.has(id)?R.sel.delete(id):R.sel.add(id);lobby()});
+  app.querySelectorAll('[data-wx]').forEach(x=>x.onclick=()=>R.store.put('wait/'+x.dataset.wx,null).catch(fail));
+  app.querySelectorAll('[data-to]').forEach(x=>x.onclick=async()=>{
+    const[b,s]=x.dataset.to.split(':').map(Number),o={};
+    wl.filter(w=>R.sel.has(w.id)).forEach(w=>{o['wait/'+w.id]=null;o[`boards/b${b}/sides/s${s}/members/${w.id}`]={n:w.n,d:w.d,t:w.t}});
+    if(!Object.keys(o).length)return;R.sel=new Set();try{await R.store.update(o)}catch{fail()}});
+  app.querySelectorAll('[data-un]').forEach(x=>x.onclick=async()=>{
+    const[b,s,id]=x.dataset.un.split(':'),w=R.room.boards['b'+b]?.sides?.['s'+s]?.members?.[id];if(!w)return;
+    try{await R.store.update({[`boards/b${b}/sides/s${s}/members/${id}`]:null,['wait/'+id]:{n:w.n,d:w.d,t:w.t}})}catch{fail()}});
+  $('#bal').onclick=async()=>{ // 대기 중인 학생을 모든 모둠에 고르게 나눈다
+    const slots=[];for(let b=0;b<m.boards;b++)for(let s=0;s<m.sides;s++)if(playing(b,s))slots.push({b,s,n:members(R.room.boards['b'+b],s).length});
+    if(!slots.length)return toast('받을 수 있는 모둠이 없어요.');
+    const o={};[...wl].sort(()=>Math.random()-.5).forEach(w=>{slots.sort((a,c)=>a.n-c.n||Math.random()-.5);const t=slots[0];t.n++;o['wait/'+w.id]=null;o[`boards/b${t.b}/sides/s${t.s}/members/${w.id}`]={n:w.n,d:w.d,t:w.t}});
+    R.sel=new Set();try{await R.store.update(o)}catch{fail()}};
 }
 function waiting(my){
   shell='';const ms=members(R.room.boards['b'+my.b],my.s);
-  app.innerHTML=`<div class="mid"><h1>참가했어요!</h1><div class="card stack"><h2><span class="dot" style="background:${COLORS[my.s]}">${my.s+1}</span> ${esc((R.room.meta.boards>1?boardName(R.room,my.b)+' ':'')+sideName(R.room,my.s))}</h2><div class="row">${ms.map(m=>`<span class="chip">${esc(m.n)}</span>`).join('')}</div><p>선생님이 시작하면 윷판이 나와요.</p><button id="out">다시 고르기</button></div></div>`;
-  $('#out').onclick=()=>removeMe().catch(()=>toast('다시 눌러 주세요.'));
+  app.innerHTML=`<div class="mid"><h1>모둠이 정해졌어요!</h1><div class="card stack"><h2><span class="dot" style="background:${COLORS[my.s]}">${my.s+1}</span> ${esc((R.room.meta.boards>1?boardName(R.room,my.b)+' ':'')+sideName(R.room,my.s))}</h2><div class="row">${ms.map(m=>`<span class="chip">${esc(m.n)}</span>`).join('')}</div><p>선생님이 시작하면 윷판이 나와요.</p></div></div>`;
 }
-async function removeMe(){const{b,s}=R.my;for(const m of members(R.room.boards['b'+b],s))if(m.d===R.me)await R.store.put(`boards/b${b}/sides/s${s}/members/${m.id}`,null)}
-let J={b:0,s:null};
+function waitScreen(mine){
+  shell='';
+  app.innerHTML=`<div class="mid"><h1>기다려 주세요</h1><div class="card stack"><div class="row">${mine.map(m=>`<span class="chip">${esc(m.n)}</span>`).join('')}</div><p>선생님이 모둠을 정해 줄 거예요. 이 화면을 그대로 두세요.</p><button id="fix">이름 고치기</button></div></div>`;
+  $('#fix').onclick=async()=>{try{for(const m of mine)await R.store.put('wait/'+m.id,null)}catch{toast('다시 눌러 주세요.')}};
+}
 function join(){
-  if($('#joinf'))return joinCounts();
-  const m=R.room.meta,multi=m.boards>1;
-  app.innerHTML=`<form class="mid" id="joinf"><h1>윷놀이 참가</h1><div class="card stack">${multi?`<p>몇 모둠이에요?</p><div class="pick" id="pb">${[...Array(m.boards).keys()].map(b=>`<button type="button" data-b="${b}">${b+1}모둠</button>`).join('')}</div>`:''}<p>${multi?'어느 편이에요?':'몇 모둠이에요?'}</p><div class="pick" id="ps">${[...Array(m.sides).keys()].map(s=>`<button type="button" data-s="${s}"><span class="dot" style="background:${COLORS[s]}">${s+1}</span> ${esc(sideName(R.room,s))}<br><small></small></button>`).join('')}</div><label>이름 또는 번호<input id="nm" maxlength="60" autocomplete="off" placeholder="하늘"></label><p class="sub">태블릿 하나를 같이 쓰면 쉼표로 이어 적어요. 예: 하늘, 바다</p><button class="go" style="min-height:60px;font-size:22px">참가하기</button></div></form>`;
-  $('#joinf').onclick=e=>{const b=e.target.closest('[data-b]'),s=e.target.closest('[data-s]');if(b)J.b=+b.dataset.b;if(s)J.s=+s.dataset.s;joinCounts()};
+  const m=R.room.meta,open=m.open!==false,f=$('#joinf');
+  if(f&&f.dataset.open===String(open))return;
+  const typed=$('#nm')?.value||'';
+  app.innerHTML=`<form class="mid" id="joinf" data-open="${open}"><h1>윷놀이 참가</h1><div class="card stack">${open?'':'<p class="warn">지금은 참가를 받지 않아요. 선생님께 말해 주세요.</p>'}<label>이름 또는 번호<input id="nm" maxlength="60" autocomplete="off" placeholder="하늘"></label><p class="sub">태블릿 하나를 같이 쓰면 쉼표로 이어 적어요. 예: 하늘, 바다</p><p class="sub">모둠은 선생님이 정해 줘요.</p><button class="go" ${open?'':'disabled'} style="min-height:60px;font-size:22px">참가하기</button></div></form>`;
   $('#joinf').onsubmit=async e=>{e.preventDefault();
     const names=$('#nm').value.split(/[,，]/).map(x=>x.trim().slice(0,12)).filter(Boolean).slice(0,6);
-    if(J.s===null)return toast(multi?'편을 골라 주세요.':'모둠을 골라 주세요.');if(!names.length)return toast('이름을 적어 주세요.');
-    const g=parse(R.room.boards['b'+J.b]);if(g&&!g.order.includes(J.s))return toast('놀이에 없는 편이에요. 다른 편을 골라 주세요.');
+    if(R.room.meta.open===false)return toast('지금은 참가를 받지 않아요.');
+    if(!names.length)return toast('이름을 적어 주세요.');
     const go=e.submitter;if(go)go.disabled=true;const t=Date.now();
-    try{for(let i=0;i<names.length;i++)await R.store.put(`boards/b${J.b}/sides/s${J.s}/members/${rid(8)}`,{n:names[i],d:R.me,t:t+i})}catch{if(go)go.disabled=false;toast('참가하지 못했어요. 다시 눌러 주세요.')}};
-  const known=HOST&&!isTeacher()?String(HOST.myName||'').trim():'';if(known)$('#nm').value=known;
-  joinCounts();
+    try{for(let i=0;i<names.length;i++)await R.store.put('wait/'+rid(8),{n:names[i],d:R.me,t:t+i})}catch{if(go)go.disabled=false;toast('참가하지 못했어요. 다시 눌러 주세요.')}};
+  const known=HOST&&!isTeacher()?String(HOST.myName||'').trim():'';$('#nm').value=typed||known;
 }
-function joinCounts(){app.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.b===J.b));app.querySelectorAll('[data-s]').forEach(x=>{x.setAttribute('aria-pressed',+x.dataset.s===J.s);$('small',x).textContent=members(R.room.boards['b'+J.b],+x.dataset.s).length+'명'})}
 
 function enter(code,role){
   let me=SS.get('yut-me')||(DB&&LS.get('yut-me'));if(!me)me=rid(10);SS.set('yut-me',me);if(DB)LS.set('yut-me',me);
@@ -1761,13 +1819,14 @@ function home(){
   <label>모둠 수<select id="gn">${[2,3,4,5,6,7,8].map(n=>`<option ${n===6?'selected':''}>${n}</option>`).join('')}</select></label>
   <label id="sl" hidden>한 모둠을 몇 편으로<select id="sn"><option>2</option><option>3</option><option selected>4</option></select></label>
   <label>편마다 말 수<select id="pn"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+  <label>말 움직이기<select id="am"><option value="auto" selected>자동 (윷 결과대로 알아서 움직여요)</option><option value="hand">직접 고르기</option></select></label>
   <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="bk" checked style="width:26px;min-height:26px;height:26px">빽도 넣기</label>
   <button class="go">방 만들기</button>${last?`<button type="button" id="re">아까 만든 방 ${esc(last)} 열기</button>`:''}
 </form><div class="card">${rules}</div></div>`;
   $('#mode').onchange=e=>{const i=e.target.value==='in';$('#sl').hidden=!i};
   if(last)$('#re').onclick=()=>enter(last,'t');
   $('#fm').onsubmit=async e=>{e.preventDefault();const go=e.submitter;if(go)go.disabled=true;
-    const vs=$('#mode').value==='vs',g=+$('#gn').value,meta={mode:vs?'vs':'in',boards:vs?1:g,sides:vs?g:+$('#sn').value,pieces:+$('#pn').value,back:$('#bk').checked,t:Date.now()},code=rid(5),boards={};
+    const vs=$('#mode').value==='vs',g=+$('#gn').value,meta={mode:vs?'vs':'in',boards:vs?1:g,sides:vs?g:+$('#sn').value,pieces:+$('#pn').value,back:$('#bk').checked,auto:$('#am').value==='auto',open:true,t:Date.now()},code=rid(5),boards={};
     for(let i=0;i<meta.boards;i++)boards['b'+i]={i};
     try{await(DB?new Net(DB,code):new Local(code)).put('',{meta,boards});if(last&&Date.now()-(+LS.get('yut-last-t')||0)>432e5)new Net(DB,last).put('',null).catch(()=>{}); // 12시간 지난 방은 이름까지 지운다
       LS.set('yut-last',code);LS.set('yut-last-t',String(Date.now()));enter(code,'t')}

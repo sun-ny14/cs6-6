@@ -197,6 +197,16 @@
       "$room": {
         ".read": "$room.matches(/^[A-Z2-9]{5}$/)",
         ".write": "auth != null && auth.token.email == 'ksosuny@cberi.go.kr' && $room.matches(/^[A-Z2-9]{5}$/)",
+        "wait": {
+          "$member": {
+            ".write": "$member.matches(/^[A-Z2-9]{8}$/) && root.child('yut').child($room).child('meta').child('open').val() == true && (!data.exists() || !newData.exists())",
+            ".validate": "newData.hasChildren(['n', 'd', 't'])",
+            "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12" },
+            "d": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "t": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
         "boards": {
           "$board": {
             "game": {
@@ -210,8 +220,7 @@
               "$side": {
                 "members": {
                   "$member": {
-                    ".write": "$side.matches(/^s[0-7]$/) && $member.matches(/^[A-Z2-9]{8}$/) && root.child('yut').child($room).child('boards').child($board).child('i').exists() && (!data.exists() || !newData.exists())",
-                    ".validate": "newData.hasChildren(['n', 'd', 't'])",
+                    ".validate": "$side.matches(/^s[0-7]$/) && $member.matches(/^[A-Z2-9]{8}$/) && newData.hasChildren(['n', 'd', 't'])",
                     "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12" },
                     "d": { ".validate": "newData.isString() && newData.val().length <= 20" },
                     "t": { ".validate": "newData.isNumber()" },

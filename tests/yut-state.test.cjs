@@ -12,8 +12,8 @@ const to = html.indexOf('Rules.clean=cleanState;') + 'Rules.clean=cleanState;'.l
 assert.ok(from > 0 && to > from, 'yut/index.html에서 규칙·검증 코드를 찾지 못했습니다');
 const sandbox = {};
 vm.createContext(sandbox);
-vm.runInContext(`${html.slice(from, to)};globalThis.Rules=Rules;globalThis.clean=cleanState;`, sandbox);
-const { Rules, clean } = sandbox;
+vm.runInContext(`${html.slice(from, to)};globalThis.Rules=Rules;globalThis.clean=cleanState;globalThis.best=bestMove;`, sandbox);
+const { Rules, clean, best } = sandbox;
 const plain = value => JSON.parse(JSON.stringify(value));
 
 test('정상적인 놀이는 어떤 단계에서도 검증을 통과하고 내용이 그대로 남는다', () => {
@@ -80,4 +80,33 @@ test('yut 화면은 검증을 거친 상태만 쓴다 (parse, 방 갱신, 되돌
     assert.doesNotMatch(html, /!JSON\.parse\(b\.s\)\.u/);
     assert.match(html, /n=cleanState\(JSON\.parse\(s\)\)/);
     assert.match(html, /n\.v=\(R\.room\.boards\['b'\+this\.bi\]\.game\?\.v\|\|0\)\+1/);
+});
+
+test('자동 진행: 던지기만 반복해도 어떤 단계에서도 막히지 않고 한 판이 끝난다', () => {
+    let seed = 7;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
+    const roll = back => { const sticks = Array.from({ length: 4 }, () => (rnd() < .5 ? 1 : 0)), n = sticks.reduce((a, c) => a + c, 0); return { sticks, val: n === 0 ? 5 : n === 1 && back && sticks[0] ? -1 : n }; };
+    let finished = 0;
+    for (let g = 0; g < 100; g += 1) {
+        const sides = 2 + Math.floor(rnd() * 7), order = [...Array(sides).keys()], back = rnd() < .5;
+        let st = Rules.create(order, 1 + Math.floor(rnd() * 4), back); st.v = 1;
+        for (let i = 0; i < 6000 && !st.over; i += 1) {
+            // 던진 뒤 쌓인 윷이 있고 움직일 말이 있으면 자동으로 둔다(없으면 계속 던진다)
+            const choice = st.pend.length ? best(st) : null;
+            const next = choice ? Rules.move(st, choice.pi, choice.oi) : Rules.throwIt(st, roll(back), '가');
+            assert.ok(next, '자동으로 고른 수가 두어지지 않음');
+            next.v = st.v + 1; st = next;
+            assert.ok(clean(plain(st)), '자동 진행 중 상태가 검증을 통과하지 못함');
+        }
+        if (st.over) finished += 1;
+    }
+    assert.equal(finished, 100, '모든 판이 끝나야 합니다');
+});
+
+test('자동 진행은 잡기 > 나기 > 업기 순서로 고른다', () => {
+    const base = { v: 1, order: [0, 1], turn: 0, thr: 0, pend: [], pcs: { 0: [[0, 1], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]], 1: [[0, 1, 2], []] }, mi: {}, rank: [], last: null, mv: null, over: false, log: [], back: true };
+    // 도(1): 0번 말 1→2로 가면 상대 말(위치 2)을 잡는다. 1번 말은 나기 직전(19) → 1칸이면 난다. 잡기가 먼저.
+    const capture = clean(plain({ ...base, pend: [1] }));
+    const pick = best(capture);
+    assert.equal(Rules.options(capture, 1)[pick.oi].cap, 1);
 });
