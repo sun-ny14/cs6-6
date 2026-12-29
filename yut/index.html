@@ -1439,6 +1439,39 @@ const Rules={
     st.rank.push(...st.order.filter(s=>!st.rank.includes(s)).sort((a,b)=>d(a)-d(b)));st.over=true;st.pend=[];Rules.note(st,'선생님이 놀이를 마쳤어요');return st},
   skip(st0,whole){const st=Rules.copy(st0),s=Rules.side(st);if(whole)Rules.nextTurn(st);else st.mi[s]=(st.mi[s]||0)+1;return st}
 };
+/* 놀이 상태(game.s)는 로그인 없이 누구나 쓸 수 있는 값이다. 화면은 이 값을 HTML에 그대로 끼워 넣으므로,
+   그리기 전에 모양을 엄격히 확인하고 숫자·문자만 새 객체에 옮겨 담는다. 모양이 다르면 null(무시). */
+const int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+const ints=(x,a,b,max)=>Array.isArray(x)&&x.length<=max&&x.every(y=>int(y,a,b));
+function cleanState(x){
+  try{
+    if(!x||typeof x!=='object'||Array.isArray(x))return null;
+    const order=x.order;
+    if(!ints(order,0,7,8)||!order.length||new Set(order).size!==order.length)return null;
+    if(!int(x.turn,0,order.length-1)||!int(x.thr,0,99)||!ints(x.pend,-1,5,99)||x.pend.includes(0))return null;
+    if(typeof x.over!=='boolean'||typeof x.back!=='boolean')return null;
+    if(!ints(x.rank,0,7,8)||new Set(x.rank).size!==x.rank.length||!x.rank.every(r=>order.includes(r)))return null;
+    if(!x.over&&(x.rank.length>=order.length||x.rank.includes(order[x.turn])))return null; // 차례가 영원히 안 넘어가는 상태 거르기
+    const pcs={},mi={};
+    for(const s of order){
+      const l=x.pcs?.[s];if(!Array.isArray(l)||l.length<1||l.length>4)return null;
+      pcs[s]=l.map(p=>p==='F'?'F':ints(p,0,29,80)?p.slice():null);if(pcs[s].includes(null))return null;
+      const m=x.mi?.[s];if(m!==undefined){if(!int(m,0,1e6))return null;mi[s]=m}
+    }
+    if(!Array.isArray(x.log)||x.log.length>25||!x.log.every(t=>typeof t==='string'&&t.length<=200))return null;
+    let last=null,mv=null;
+    if(x.last!==null&&x.last!==undefined){const l=x.last;
+      if(typeof l!=='object'||!int(l.id,0,1e9)||!Array.isArray(l.sticks)||l.sticks.length!==4||!l.sticks.every(t=>t===0||t===1)||![-1,1,2,3,4,5].includes(l.val)||!int(l.s,0,7)||typeof l.name!=='string'||l.name.length>40)return null;
+      last={id:l.id,sticks:l.sticks.slice(),val:l.val,s:l.s,name:l.name}}
+    if(x.mv!==null&&x.mv!==undefined){const m=x.mv;
+      if(typeof m!=='object'||!int(m.id,0,1e9)||!int(m.s,0,7)||!ints(m.ps,0,3,4)||!(m.from===null||int(m.from,0,29))||!Array.isArray(m.path)||m.path.length>12||!m.path.every(n=>n==='F'||int(n,0,29))||!int(m.cap,0,40)||typeof m.fin!=='boolean'||!int(m.join,0,40))return null;
+      mv={id:m.id,s:m.s,ps:m.ps.slice(),from:m.from,path:m.path.slice(),cap:m.cap,fin:m.fin,join:m.join}}
+    const out={order:order.slice(),turn:x.turn,thr:x.thr,pend:x.pend.slice(),pcs,mi,rank:x.rank.slice(),last,mv,over:x.over,log:x.log.slice(),back:x.back};
+    if(x.u===1)out.u=1;
+    return out;
+  }catch{return null}
+}
+Rules.clean=cleanState;
 window.YutRules=Rules;
 
 /* ───────── 저장소: Firebase REST 또는 연습(이 컴퓨터 안) ───────── */
@@ -1490,7 +1523,7 @@ let R=null; // {code,store,room,role,me,views:Map,focus,all}
 let DB=''; // 비어 있으면 연습 모드
 const members=(b,s)=>Object.entries(b?.sides?.['s'+s]?.members||{}).map(([id,m])=>({id,...m})).sort((a,c)=>a.t-c.t||(a.id<c.id?-1:1));
 const cur=(b,st)=>{const m=members(b,Rules.side(st));return m.length?m[(st.mi[Rules.side(st)]||0)%m.length]:null};
-const parse=b=>{try{return b?.game?{...JSON.parse(b.game.s),v:b.game.v}:null}catch{return null}};
+const parse=b=>{try{if(!b?.game)return null;const st=cleanState(JSON.parse(b.game.s));return st&&int(b.game.v,0,1e9)?{...st,v:b.game.v}:null}catch{return null}};
 const sideName=(room,s)=>room.meta.mode==='vs'?`${s+1}모둠`:`${CNAME[s]}편`;
 const boardName=(room,b)=>room.meta.mode==='vs'?'우리 반 윷판':`${b+1}모둠`;
 const mine=b=>R.me&&R.role==='s'?b:null;
@@ -1595,8 +1628,8 @@ class View{
     if(a==='nextkid')commit(this.bi,Rules.skip(st,false));
     if(a==='nextside')commit(this.bi,Rules.skip(st,true));
     if(a==='end')twice(bt,'한 번 더 누르면 끝나요',()=>commit(this.bi,Rules.finish(st)));
-    if(a==='again')twice(bt,'한 번 더 누르면 새 판',()=>{const n=Rules.create(sidesFor(this.bi),R.room.meta.pieces,R.room.meta.back);n.v=st.v+1;commit(this.bi,n)});
-    if(a==='undo'){const s=R.hist[this.bi].pop();if(s){const n=JSON.parse(s);n.v=st.v+1;n.u=1;commit(this.bi,n)}}
+    if(a==='again')twice(bt,'한 번 더 누르면 새 판',()=>{const n=Rules.create(sidesFor(this.bi),R.room.meta.pieces,R.room.meta.back);n.v=(R.room.boards['b'+this.bi].game?.v||0)+1;commit(this.bi,n)}); // 저장소의 실제 번호 기준(잘못된 상태가 번호만 올려 둔 경우에도 새 판으로 복구)
+    if(a==='undo'){const s=R.hist[this.bi].pop();let n=null;try{n=cleanState(JSON.parse(s))}catch{}if(n){n.v=st.v+1;n.u=1;commit(this.bi,n)}}
   }
   /* ── 던지는 몸짓 ── */
   gesture(){
@@ -1636,7 +1669,7 @@ function onRoom(d){
   const old=R.room;
   if(R.role==='t')for(const k in d.boards){ // 되돌리기 기록
     const i=+k.slice(1),a=old?.boards?.[k]?.game,b=d.boards[k].game;
-    if(a&&b&&b.v>a.v&&!JSON.parse(b.s).u)(R.hist[i]??=[]).push(a.s),R.hist[i]=R.hist[i].slice(-30);
+    if(a&&b&&b.v>a.v&&parse({game:a})&&!parse({game:b})?.u)(R.hist[i]??=[]).push(a.s),R.hist[i]=R.hist[i].slice(-30);
   }
   R.room=d;paintAll();
 }
