@@ -1651,7 +1651,7 @@ class View{
   gesture(){
     let y0=null,t0;const S=this.stage;
     S.addEventListener('pointerdown',e=>{y0=e.clientY;t0=e.timeStamp;try{S.setPointerCapture(e.pointerId)}catch{}});
-    S.addEventListener('pointerup',e=>{if(y0!==null&&y0-e.clientY>50&&e.timeStamp-t0<1200&&R.role==='s'){if(this.can())this.doThrow();else toast('아직 내 차례가 아니에요')}y0=null});
+    S.addEventListener('pointerup',e=>{if(y0!==null&&y0-e.clientY>50&&e.timeStamp-t0<1200&&R.role==='s'){if(this.can())this.doThrow();else if(!this.busy)toast('아직 내 차례가 아니에요')}y0=null}); // 말이 움직이는 중이면 조용히 기다린다
     S.addEventListener('pointercancel',()=>y0=null);
     S.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&R.role==='s'){e.preventDefault();this.doThrow()}});
   }
