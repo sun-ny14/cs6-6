@@ -164,6 +164,7 @@ function applyAccessControl(){
         'btn-blackboard-admin',
         'btn-attendance-admin',
         'btn-class-ops',
+        'btn-games',
         'btn-admin',
         'btn-add-point-guide',
         'floating-point-btn',
