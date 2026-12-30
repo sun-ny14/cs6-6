@@ -12,8 +12,8 @@ const to = html.indexOf('Rules.clean=cleanState;') + 'Rules.clean=cleanState;'.l
 assert.ok(from > 0 && to > from, 'yut/index.html에서 규칙·검증 코드를 찾지 못했습니다');
 const sandbox = {};
 vm.createContext(sandbox);
-vm.runInContext(`${html.slice(from, to)};globalThis.Rules=Rules;globalThis.clean=cleanState;globalThis.best=bestMove;`, sandbox);
-const { Rules, clean, best } = sandbox;
+vm.runInContext(`${html.slice(from, to)};globalThis.Rules=Rules;globalThis.clean=cleanState;globalThis.best=bestMove;globalThis.cands=candidates;`, sandbox);
+const { Rules, clean, best, cands } = sandbox;
 const plain = value => JSON.parse(JSON.stringify(value));
 
 test('정상적인 놀이는 어떤 단계에서도 검증을 통과하고 내용이 그대로 남는다', () => {
@@ -21,7 +21,7 @@ test('정상적인 놀이는 어떤 단계에서도 검증을 통과하고 내�
     const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
     const pick = n => Math.floor(rnd() * n);
     const roll = back => { const sticks = Array.from({ length: 4 }, () => (rnd() < .5 ? 1 : 0)), n = sticks.reduce((a, c) => a + c, 0); return { sticks, val: n === 0 ? 5 : n === 1 && back && sticks[0] ? -1 : n }; };
-    const keep = ['order', 'turn', 'thr', 'pend', 'pcs', 'rank', 'over', 'back', 'log', 'last', 'mv'];
+    const keep = ['order', 'turn', 'thr', 'pend', 'pcs', 'g', 'rank', 'over', 'back', 'log', 'last', 'mv'];
     let steps = 0;
     for (let g = 0; g < 200; g += 1) {
         const sides = 2 + pick(7), order = [...Array(8).keys()].sort(() => rnd() - .5).slice(0, sides).sort((a, c) => a - c), back = rnd() < .5;
@@ -109,4 +109,85 @@ test('자동 진행은 잡기 > 나기 > 업기 순서로 고른다', () => {
     const capture = clean(plain({ ...base, pend: [1] }));
     const pick = best(capture);
     assert.equal(Rules.options(capture, 1)[pick.oi].cap, 1);
+});
+
+const mk = (pcs, pend, extra = {}) => ({ ...clean(plain({ order: [0, 1], turn: 0, thr: 0, pend, pcs, mi: {}, rank: [], last: null, mv: null, over: false, log: [], back: true, ...extra })), v: 1 });
+const ALL = { piece: true, path: true, stack: true };
+
+test('길 선택: 모서리에 멈춘 말은 지름길과 바깥길을 고를 수 있고, 안 고르면 지름길', () => {
+    const st = mk({ 0: [[0, 1, 2, 3, 4, 5], []], 1: [[], []] }, [2]);
+    const ways = Rules.options(st, 2).filter(o => o.from === 5);
+    assert.equal(JSON.stringify(ways.map(o => [o.long, o.path.join()]).sort()), JSON.stringify([[false, '21,22'], [true, '6,7']]));
+    assert.equal(cands(st, {}).filter(c => c.o.from === 5).every(c => !c.o.long), true);
+    // 가운데(23)에서 22를 거쳐 왔을 때만 선택이 있고, 27을 거쳐 왔으면 선택이 없다
+    const center = mk({ 0: [[0, 5, 21, 22, 23], []], 1: [[], []] }, [1]);
+    assert.equal(Rules.options(center, 1).filter(o => o.from === 23).length, 2);
+    const center2 = mk({ 0: [[0, 10, 26, 27, 23], []], 1: [[], []] }, [1]);
+    assert.equal(Rules.options(center2, 1).filter(o => o.from === 23).length, 1);
+    // 지나가기만 하는 모서리에서는 선택이 없다(원래 길)
+    const pass = mk({ 0: [[0, 1, 2, 3], []], 1: [[], []] }, [3]);
+    assert.ok(Rules.options(pass, 3).every(o => !o.long));
+});
+
+test('업기 선택: 따로 가면 같은 칸에 있어도 한 묶음이 되지 않는다', () => {
+    const st = mk({ 0: [[0, 1], [0, 1, 2]], 1: [[], []] }, [1]);
+    const toStack = Rules.options(st, 1).filter(o => o.to === 2);
+    assert.equal(toStack.length, 2);
+    const stacked = Rules.move(st, 0, Rules.options(st, 1).findIndex(o => o.to === 2 && !o.nostack));
+    assert.equal(JSON.stringify(stacked.g[0]), '[0,0]');
+    const apart = Rules.move(st, 0, Rules.options(st, 1).findIndex(o => o.to === 2 && o.nostack));
+    assert.equal(JSON.stringify(apart.g[0]), '[0,1]');
+    // 따로 둔 두 말은 다음에도 따로 움직이는 선택지가 된다
+    apart.thr = 0; apart.pend = [1]; apart.turn = 0;
+    const groups = Rules.options(apart, 1).filter(o => !o.nostack && !o.long);
+    assert.equal(groups.length, 1, '같은 칸에 따로 있는 같은 크기의 말은 결과가 같으니 버튼 하나');
+    const moved = Rules.move(apart, 0, Rules.options(apart, 1).findIndex(o => !o.nostack && !o.long));
+    assert.equal(moved.pcs[0].filter(p => Rules.at(p) === 2).length, 1, '한 개만 움직이고 하나는 남아야 함');
+    assert.equal(moved.pcs[0].filter(p => Rules.at(p) === 3).length, 1);
+    assert.ok(clean(plain(apart)), '따로 간 상태도 검증을 통과해야 함');
+    assert.ok(clean(plain(stacked)));
+});
+
+test('잡힌 말은 대기로 돌아가며 묶음 번호도 초기화된다', () => {
+    const st = mk({ 0: [[0, 1], []], 1: [[0, 1, 2], [0, 1, 2]] }, [1], { g: { 0: [0, 1], 1: [0, 0] } });
+    const next = Rules.move(st, 0, 0);
+    assert.equal(JSON.stringify(next.pcs[1]), '[[],[]]');
+    assert.equal(JSON.stringify(next.g[1]), '[0,1]');
+    assert.equal(next.thr, 1);
+});
+
+test('선택지 정리: 정하지 않는 항목은 자동, 정하는 항목만 남는다', () => {
+    const st = mk({ 0: [[0, 1, 2, 3, 4, 5], [0, 1, 2]], 1: [[], []] }, [1, 3]);
+    assert.equal(cands(st, {}).length, 1, '아무것도 안 정하면 자동으로 하나');
+    assert.ok(cands(st, { piece: true }).length > 1, '말을 정하면 여러 개');
+    assert.ok(cands(st, ALL).length > cands(st, { piece: true }).length, '길까지 정하면 더 많음');
+    // 길만 정하는 경우: 자동으로 고른 말이 모서리에 있을 때만 길을 묻는다
+    const onlyPath = cands(st, { path: true });
+    assert.ok(onlyPath.length >= 1);
+});
+
+test('모든 선택을 켠 채 아무 선택지나 골라도 한 판이 끝나고 상태가 계속 유효하다', () => {
+    let seed = 99;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
+    const roll = back => { const sticks = Array.from({ length: 4 }, () => (rnd() < .5 ? 1 : 0)), n = sticks.reduce((a, c) => a + c, 0); return { sticks, val: n === 0 ? 5 : n === 1 && back && sticks[0] ? -1 : n }; };
+    let finished = 0, sawPath = 0, sawApart = 0;
+    for (let g = 0; g < 150; g += 1) {
+        const sides = 2 + Math.floor(rnd() * 3), order = [...Array(sides).keys()], back = rnd() < .5;
+        let st = Rules.create(order, 2 + Math.floor(rnd() * 3), back); st.v = 1;
+        for (let i = 0; i < 8000 && !st.over; i += 1) {
+            const list = st.pend.length ? cands(st, ALL) : [];
+            const pick = list.length ? list[Math.floor(rnd() * list.length)] : null;
+            const next = pick ? Rules.move(st, pick.pi, pick.oi) : Rules.throwIt(st, roll(back), '가');
+            assert.ok(next);
+            if (pick?.o.long) sawPath += 1;
+            if (pick?.o.nostack) sawApart += 1;
+            next.v = st.v + 1; st = next;
+            const cleaned = clean(plain(st));
+            assert.ok(cleaned, '선택 진행 중 상태가 검증을 통과하지 못함');
+            assert.equal(JSON.stringify(cleaned.g), JSON.stringify(st.g));
+        }
+        if (st.over) finished += 1;
+    }
+    assert.equal(finished, 150);
+    assert.ok(sawPath > 50 && sawApart > 50, `길 선택 ${sawPath}번, 따로 가기 ${sawApart}번이 실제로 나와야 함`);
 });
