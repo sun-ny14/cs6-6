@@ -15,7 +15,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Jua,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 button,input,select{font:inherit;color:inherit}
 button{min-height:46px;padding:8px 16px;border:2px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:hover{background:var(--ok)}button.go{background:var(--red);color:#fff}button.go:hover{background:#b71f1f}
+button:hover{background:var(--ok)}header button[aria-pressed=true]{background:var(--ink);color:#fff}button.go{background:var(--red);color:#fff}button.go:hover{background:#b71f1f}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,.stage:focus-visible{outline:4px solid #1c6dd0;outline-offset:2px}
 input,select{width:100%;min-height:50px;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-size:18px}
@@ -1366,20 +1366,20 @@ const NAMES={'-1':'빽도',1:'도',2:'개',3:'걸',4:'윷',5:'모'};
 const COLORS=['#d92b2b','#1c6dd0','#2b8a3e','#8b3fd1','#c2540a','#0b7f8d','#c22a78','#6d4a32'];
 const CNAME=['빨강','파랑','초록','보라','주황','청록','분홍','밤색'];
 const Rules={
-  next(n,prev,start){ // 한 칸 앞. null 이면 났음
+  next(n,prev,start,long){ // 한 칸 앞. null 이면 났음. long: 모서리·가운데에서 지름길 대신 원래 길로
     if(n===0)return prev===null?1:null;
-    if(start&&n===5)return 21; if(start&&n===10)return 26; if(start&&n===23)return 28;
+    if(start&&!long){if(n===5)return 21; if(n===10)return 26; if(n===23)return 28}
     if(n===23)return prev===22?24:28;
     if(n<19)return n+1; if(n===19)return 0;
     if(n===25)return 15; if(n===27)return 23; if(n===29)return 0;
     return n+1;
   },
-  walk(pc,v){ // pc: [] 대기, [0,..] 지나온 길 → {h,path,fin} 또는 null
+  walk(pc,v,long){ // pc: [] 대기, [0,..] 지나온 길 → {h,path,fin} 또는 null
     if(pc==='F')return null;
     if(v===-1){if(pc.length<2)return null;const h=pc.slice(0,-1);return{h,path:[h[h.length-1]],fin:false}}
     const h=pc.length?pc.slice():[0],path=[];let fresh=!pc.length;
     for(let i=0;i<v;i++){
-      const n=h[h.length-1],nx=Rules.next(n,fresh?null:h[h.length-2]??-1,i===0);fresh=false;
+      const n=h[h.length-1],nx=Rules.next(n,fresh?null:h[h.length-2]??-1,i===0,long);fresh=false;
       if(nx===null)return{h:'F',path:[...path,'F'],fin:true};
       h.push(nx);path.push(nx);
     }
@@ -1388,18 +1388,26 @@ const Rules={
   at:pc=>Array.isArray(pc)&&pc.length?pc[pc.length-1]:null,
   create(sides,pieces,back){
     const pcs={};sides.forEach(s=>pcs[s]=Array.from({length:pieces},()=>[]));
-    return{v:1,order:sides,turn:0,thr:1,pend:[],pcs,mi:{},rank:[],last:null,mv:null,over:false,log:[],back};
+    const g={};sides.forEach(s=>g[s]=Array.from({length:pieces},(_,i)=>i));
+    return{v:1,order:sides,turn:0,thr:1,pend:[],pcs,g,mi:{},rank:[],last:null,mv:null,over:false,log:[],back};
   },
   side:st=>st.order[st.turn],
-  options(st,v){ // 움직일 수 있는 말(업은 말은 한 묶음)
-    const s=Rules.side(st),seen=new Set(),out=[];
+  /* 움직일 수 있는 수. 업은 말은 한 묶음(같은 칸 + 같은 묶음 번호).
+     모서리·가운데에 멈춘 말은 지름길/원래 길(long)을, 같은 편 말이 있는 칸에 도착하면 업기/따로(nostack)를 고를 수 있다. */
+  options(st,v){
+    const s=Rules.side(st),seen=new Set(),out=[],G=i=>st.g?.[s]?.[i]??i;
     st.pcs[s].forEach((pc,i)=>{
-      const w=Rules.walk(pc,v);if(!w)return;
-      const a=Rules.at(pc),key=a===null?'home':a;if(seen.has(key))return;seen.add(key);
-      const ps=a===null?[i]:st.pcs[s].flatMap((p,j)=>Rules.at(p)===a?[j]:[]);
-      const to=w.fin?null:Rules.at(w.h);let cap=0,join=0;
-      if(!w.fin)for(const o of st.order)st.pcs[o].forEach((p,j)=>{if(Rules.at(p)===to){if(o!==s)cap++;else if(!ps.includes(j))join++}});
-      out.push({ps,from:a,to,fin:w.fin,path:w.path,h:w.h,cap,join});
+      if(pc==='F')return;
+      const a=Rules.at(pc),ps=a===null?[i]:st.pcs[s].flatMap((p,j)=>Rules.at(p)===a&&G(j)===G(i)?[j]:[]),key=a===null?'home':a+'|'+ps.length;
+      if(seen.has(key))return;const w=Rules.walk(pc,v);if(!w)return;seen.add(key);
+      const ways=[{w,long:false}];
+      if(v>0&&[5,10,23].includes(a)){const alt=Rules.walk(pc,v,true);if(alt&&JSON.stringify(alt.path)!==JSON.stringify(w.path))ways.push({w:alt,long:true})}
+      ways.forEach(({w,long})=>{
+        const to=w.fin?null:Rules.at(w.h);let cap=0,join=0;
+        if(!w.fin)for(const o of st.order)st.pcs[o].forEach((p,j)=>{if(Rules.at(p)===to){if(o!==s)cap++;else if(!ps.includes(j))join++}});
+        const o={ps,from:a,to,fin:w.fin,path:w.path,h:w.h,cap,join,long,prog:pc.length-1};
+        out.push(o);if(join&&!w.fin)out.push({...o,nostack:true});
+      });
     });
     return out;
   },
@@ -1422,11 +1430,13 @@ const Rules={
   },
   move(st0,pi,oi){
     const st=Rules.copy(st0),s=Rules.side(st),v=st.pend[pi],o=Rules.options(st,v)[oi];if(!o)return null;
+    const G=st.g=st.g||{};G[s]=G[s]||st.pcs[s].map((_,j)=>j);
     st.pend.splice(pi,1);
-    if(o.cap)for(const x of st.order)if(x!==s)st.pcs[x]=st.pcs[x].map(p=>Rules.at(p)===o.to?[]:p);
-    const all=o.fin?o.ps:st.pcs[s].flatMap((p,j)=>o.ps.includes(j)||Rules.at(p)===o.to?[j]:[]);
-    all.forEach(j=>st.pcs[s][j]=o.fin?'F':o.h.slice());
-    st.mv={id:st.v,s,ps:o.ps,from:o.from,path:o.path,cap:o.cap,fin:o.fin,join:o.join};
+    if(o.cap)for(const x of st.order)if(x!==s){G[x]=G[x]||st.pcs[x].map((_,j)=>j);st.pcs[x]=st.pcs[x].map((p,j)=>{if(Rules.at(p)===o.to){G[x][j]=j;return[]}return p})}
+    const lead=G[s][o.ps[0]];
+    const all=o.fin?o.ps:st.pcs[s].flatMap((p,j)=>o.ps.includes(j)||(!o.nostack&&Rules.at(p)===o.to)?[j]:[]);
+    all.forEach(j=>{st.pcs[s][j]=o.fin?'F':o.h.slice();if(!o.fin)G[s][j]=lead});
+    st.mv={id:st.v,s,ps:o.ps,from:o.from,path:o.path,cap:o.cap,fin:o.fin,join:o.nostack?0:o.join};
     if(o.cap){st.thr++;Rules.note(st,`${NAMES[v]}로 말 ${o.cap}개를 잡았어요. 한 번 더!`)}
     if(o.fin)Rules.note(st,`말 ${o.ps.length}개가 났어요`);
     if(st.pcs[s].every(p=>p==='F')){
@@ -1468,21 +1478,32 @@ function cleanState(x){
     if(x.mv!==null&&x.mv!==undefined){const m=x.mv;
       if(typeof m!=='object'||!int(m.id,0,1e9)||!int(m.s,0,7)||!ints(m.ps,0,3,4)||!(m.from===null||int(m.from,0,29))||!Array.isArray(m.path)||m.path.length>12||!m.path.every(n=>n==='F'||int(n,0,29))||!int(m.cap,0,40)||typeof m.fin!=='boolean'||!int(m.join,0,40))return null;
       mv={id:m.id,s:m.s,ps:m.ps.slice(),from:m.from,path:m.path.slice(),cap:m.cap,fin:m.fin,join:m.join}}
-    const out={order:order.slice(),turn:x.turn,thr:x.thr,pend:x.pend.slice(),pcs,mi,rank:x.rank.slice(),last,mv,over:x.over,log:x.log.slice(),back:x.back};
+    const g={};
+    for(const s of order){const x0=x.g?.[s];
+      if(x0===undefined)g[s]=pcs[s].map((_,j)=>j);
+      else{if(!ints(x0,0,3,4)||x0.length!==pcs[s].length)return null;g[s]=x0.slice()}}
+    const out={order:order.slice(),turn:x.turn,thr:x.thr,pend:x.pend.slice(),pcs,g,mi,rank:x.rank.slice(),last,mv,over:x.over,log:x.log.slice(),back:x.back};
     if(x.u===1)out.u=1;
     return out;
   }catch{return null}
 }
-/* 자동 진행: 윷 결과대로 말을 알아서 움직인다. 잡기 > 나기 > 업기 > 앞선 말 순서로 고른다. */
-function bestMove(st){
+/* 선택지. pick={piece,path,stack}: 학생이 직접 정할 항목. 정하지 않는 항목은 자동(길=지름길, 업기=업고 감,
+   말=잡기 > 나기 > 업기 > 앞선 말 순)으로 정해서, 남는 선택지가 하나면 자동으로 움직이고 둘 이상이면 학생이 고른다. */
+function bestOf(list){
   let best=null;
-  st.pend.forEach((v,pi)=>Rules.options(st,v).forEach((o,oi)=>{
-    const score=(o.cap?1000+o.cap*100:0)+(o.fin?600:0)+(o.join?120:0)+(o.fin?0:o.h.length*2+([5,10,23].includes(o.to)?10:0))+(o.from===null?0:5)-pi*.01;
-    if(!best||score>best.score)best={pi,oi,score};
-  }));
+  list.forEach(c=>{const o=c.o,score=(o.cap?1000+o.cap*100:0)+(o.fin?600:0)+(o.join&&!o.nostack?120:0)+(o.fin?0:o.h.length*2+([5,10,23].includes(o.to)?10:0))+(o.from===null?0:5)-(o.long?3:0)-(o.nostack?3:0)-c.pi*.01;
+    if(!best||score>best.score)best={...c,score}});
   return best;
 }
-Rules.best=bestMove;
+function candidates(st,pick){
+  let list=[];st.pend.forEach((v,pi)=>Rules.options(st,v).forEach((o,oi)=>list.push({pi,oi,o})));
+  if(!pick.stack)list=list.filter(c=>!c.o.nostack);
+  if(!pick.path)list=list.filter(c=>!c.o.long);
+  if(!pick.piece&&list.length){const b=bestOf(list);list=list.filter(c=>c.pi===b.pi&&c.o.from===b.o.from&&c.o.ps.join()===b.o.ps.join())}
+  return list;
+}
+const bestMove=st=>bestOf(candidates(st,{}));
+Rules.best=bestMove;Rules.cands=candidates;
 Rules.clean=cleanState;
 window.YutRules=Rules;
 
@@ -1529,14 +1550,18 @@ const BASE=`<path d="M60 60H540V540H60ZM60 60L540 540M540 60L60 540" fill="none"
   `<text x="540" y="547" text-anchor="middle" font-size="20" fill="#211a30">출발</text>`;
 const horse=(s,n)=>`<ellipse cx="0" cy="27" rx="27" ry="8" fill="#0003"/><path d="M-22 25Q-24 14-13 11Q-15-4-9-15L-11-30L-1-23Q15-22 22-7Q26 1 20 5Q14 8 8 2Q6 9 14 12Q24 15 22 25Z" fill="${COLORS[s]}" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round"/><path d="M-9-15Q-17-6-14 10L-7 9Q-10-4-3-14Z" fill="#0003"/><circle cx="7" cy="-9" r="3.4" fill="#fff"/><text x="0" y="24" text-anchor="middle" font-size="16" fill="#fff">${s+1}</text>`+
   (n>1?`<circle cx="21" cy="-24" r="14" fill="#211a30" stroke="#fff" stroke-width="3"/><text x="21" y="-17.500" text-anchor="middle" font-size="19" fill="#fff">${n}</text>`:'');
-function tokens(st,hide){ // 칸마다 한 묶음
-  const out=[];for(const s of st.order){const g={};st.pcs[s].forEach((p,i)=>{const a=Rules.at(p);if(a!==null&&!(hide&&hide.s===s&&hide.ps.includes(i)))(g[a]??=[]).push(i)});for(const a in g)out.push({s,at:+a,n:g[a].length})}return out}
+function tokens(st,hide){ // 칸마다, 업은 묶음마다 한 개
+  const out=[];for(const s of st.order){const G=i=>st.g?.[s]?.[i]??i,g={};
+    st.pcs[s].forEach((p,i)=>{const a=Rules.at(p);if(a!==null&&!(hide&&hide.s===s&&hide.ps.includes(i)))(g[a+'|'+G(i)]??=[]).push(i)});
+    const used={};for(const k in g){const a=+k.split('|')[0],c=used[a]=(used[a]??-1)+1;out.push({s,at:a,n:g[k].length,k:c})}}return out}
 
 /* ───────── 방 상태 ───────── */
 let R=null; // {code,store,room,role,me,views:Map,focus,all}
 let DB=''; // 비어 있으면 연습 모드
 const members=(b,s)=>Object.entries(b?.sides?.['s'+s]?.members||{}).map(([id,m])=>({id,...m})).sort((a,c)=>a.t-c.t||(a.id<c.id?-1:1));
 const cur=(b,st)=>{const m=members(b,Rules.side(st));return m.length?m[(st.mi[Rules.side(st)]||0)%m.length]:null};
+const pickOf=m=>m?.auto===false?{piece:true,path:true,stack:true}:{piece:!!m?.pickPiece,path:!!m?.pickPath,stack:!!m?.pickStack}; // 예전 방의 "직접 고르기"는 모두 켠 것과 같다
+const LET=i=>'가나다라마바사아자차카타파하'[i]??String(i+1);
 const parse=b=>{try{if(!b?.game)return null;const st=cleanState(JSON.parse(b.game.s));return st&&int(b.game.v,0,1e9)?{...st,v:b.game.v}:null}catch{return null}};
 const sideName=(room,s)=>room.meta.mode==='vs'?`${s+1}모둠`:`${CNAME[s]}편`;
 const boardName=(room,b)=>room.meta.mode==='vs'?'우리 반 윷판':`${b+1}모둠`;
@@ -1598,7 +1623,7 @@ class View{
     if(m.cap){snd.cap();toast(this.mini?`${boardName(R.room,this.bi)}: 말을 잡았어요!`:`${sideName(R.room,m.s)}이 말을 잡았어요! 한 번 더 던져요`)}else if(m.fin||m.join)snd.good();
     await wait(150);
   }
-  paint(st,hide){$('.tk',this.el).innerHTML=tokens(st,hide).map(t=>`<g data-s="${t.s}" data-at="${t.at}" style="transform:translate(${POS[t.at][0]}px,${POS[t.at][1]}px)">${horse(t.s,t.n)}</g>`).join('')}
+  paint(st,hide){$('.tk',this.el).innerHTML=tokens(st,hide).map(t=>`<g data-s="${t.s}" data-at="${t.at}" style="transform:translate(${POS[t.at][0]+(t.k|0)*20}px,${POS[t.at][1]-(t.k|0)*16}px)">${horse(t.s,t.n)}</g>`).join('')}
   /* 이 화면에서 지금 조작할 수 있는가 */
   can(){const st=this.shown;if(!st||st.over||this.busy||this.mini)return false;if(R.role==='t')return true;return cur(R.room.boards['b'+this.bi],st)?.d===R.me}
   draw(){
@@ -1611,20 +1636,27 @@ class View{
       return`<div class="${!st.over&&x===s?'now':''}"><span class="dot" style="background:${COLORS[x]}">${x+1}</span><div>${esc(sideName(room,x))}${r>=0?` · ${r+1}등`:''}${this.mini?'':`<div class="m">${ms.map(m=>!st.over&&x===s&&m.id===c?.id?`<b>${esc(m.n)}</b>`:esc(m.n)).join(', ')||'참가한 학생 없음'}</div>`}</div><div role="img" aria-label="난 말 ${st.pcs[x].filter(p=>p==='F').length}개, 판 위 ${st.pcs[x].filter(p=>p!=='F'&&p.length).length}개">${st.pcs[x].map(p=>`<span class="pc" style="border-color:${COLORS[x]};background:${p==='F'?COLORS[x]:p.length?`linear-gradient(0deg,${COLORS[x]} 50%,#fff 50%)`:'#fff'}"></span>`).join('')}</div></div>`}).join('')+(this.mini?'':'<p class="sub" style="padding:6px 10px 0">빈 동그라미는 대기, 반은 판 위, 꽉 찬 동그라미는 난 말이에요.</p>');
     if(this.mini)return;
     $('.log',this.el).innerHTML=[...st.log].reverse().map(t=>`<li>${esc(t)}</li>`).join('')||'<li>아직 기록이 없어요</li>';
-    const A=$('.act',this.el),thr=can&&st.thr>0,mv=can&&!st.thr&&st.pend.length,auto=room.meta.auto!==false&&!st.u;let h='',hint='';
+    const A=$('.act',this.el),L=st.pend.length?candidates(st,st.u?{piece:true,path:true,stack:true}:pickOf(room.meta)):[],choose=can&&(L.length>1||(st.u&&L.length>=1)),waitMove=can&&L.length===1&&!st.u,thr=can&&st.thr>0&&!choose&&!waitMove;let h='',hint='';
     this.stage.classList.toggle('hot',!!thr&&stu);this.stage.tabIndex=thr&&stu?0:-1;if(!thr)this.disarm();
-    const pend=st.pend.map((v,i)=>mv?`<button data-p="${i}" aria-pressed="${i===this.sel}">${NAMES[v]}</button>`:`<span class="chip">${NAMES[v]}</span>`).join('');
+    const pend=st.pend.map(v=>`<span class="chip">${NAMES[v]}</span>`).join('');
     if(st.over)h=`<div class="card">${st.rank.map((x,i)=>`<p style="font-size:${i?20:28}px">${i+1}등 ${esc(sideName(room,x))}</p>`).join('')}</div>`;
     else if(thr){
       h=stu?`<button class="go" data-a="arm" style="font-size:24px;min-height:70px">윷 잡기</button><p class="sub">‘윷 잡기’를 누르고, 태블릿을 두 손으로 꼭 쥔 채 위로 휙 올려요. 윷을 손가락으로 쓸어 올려도 던져져요.</p>`:`<button class="go" data-a="throw">선생님이 대신 던지기</button>`;
       if(pend)h=`<div class="row">모아 둔 윷 ${pend}</div>`+h;
-    }else if(mv&&auto){
+    }else if(waitMove){
       h='<p class="card">윷 결과대로 말이 자동으로 움직여요…</p>';
-    }else if(mv){
-      if(!Rules.options(st,st.pend[this.sel]).length)this.sel=Math.max(0,st.pend.findIndex(v=>Rules.options(st,v).length));
-      const o=Rules.options(st,st.pend[this.sel]);
-      h=`<div class="pend">${st.pend.length>1?'<p style="width:100%">먼저 쓸 윷을 골라요</p>':''}${st.pend.map((v,i)=>`<button data-p="${i}" aria-pressed="${i===this.sel}">${NAMES[v]}</button>`).join('')}</div><div class="opts">${o.map((x,i)=>`<button data-o="${i}">${'가나다라'[i]}. ${x.from===null?'새 말 놓기':x.ps.length>1?`업은 말 ${x.ps.length}개 움직이기`:'말 움직이기'}${x.fin?' (나요!)':x.cap?` (상대 말 ${x.cap}개 잡아요!)`:x.join?' (우리 말을 업어요)':''}</button>`).join('')}</div>`;
-      o.forEach((x,i)=>{const[X,Y]=x.fin?POS[0]:POS[x.to];hint+=`<g data-o="${i}" style="cursor:pointer"><circle cx="${X}" cy="${Y}" r="41" fill="${COLORS[s]}33" stroke="${COLORS[s]}" stroke-width="7" stroke-dasharray="14 8"/><circle cx="${X-34}" cy="${Y-34}" r="16" fill="${COLORS[s]}"/><text x="${X-34}" y="${Y-27}" text-anchor="middle" font-size="19" fill="#fff">${'가나다라'[i]}</text></g>`});
+    }else if(choose){
+      const multi=st.pend.length>1,hasPath=L.some(x=>x.o.long),hasStack=L.some(x=>x.o.nostack);
+      const moves=new Set(L.filter(x=>x.o.from!==null).map(x=>x.o.from+'|'+x.o.ps.length)).size>1;
+      const label=x=>{const o=x.o;return (multi?NAMES[st.pend[x.pi]]+'로 ':'')+(o.from===null?'새 말 놓기':o.ps.length>1?`업은 말 ${o.ps.length}개 움직이기`:'말 움직이기')+(moves&&o.from!==null?` · ${o.prog}칸 온 말`:'')
+        +(o.long?(o.from===23?' · 돌아가는 길로':' · 바깥길로'):(hasPath&&[5,10,23].includes(o.from)?' · 지름길로':''))
+        +(o.nostack?' · 따로 가기(업지 않아요)':o.join&&hasStack?' · 업고 가기':'')
+        +(o.fin?' (나요!)':o.cap?` (상대 말 ${o.cap}개 잡아요!)`:o.join&&!hasStack?' (우리 말을 업어요)':'')};
+      h=`<p style="width:100%">${st.u?'되돌렸어요. ':''}어떻게 움직일까요?</p><div class="opts">${L.map((x,i)=>`<button data-o="${i}">${LET(i)}. ${esc(label(x))}</button>`).join('')}</div>`;
+      const dest=new Map(),src=new Set();
+      L.forEach((x,i)=>{const k=x.o.fin?'F':x.o.to;if(!dest.has(k))dest.set(k,[]);dest.get(k).push(i);if(x.o.from!==null)src.add(x.o.from)});
+      src.forEach(f=>{const[X,Y]=POS[f];hint+=`<circle cx="${X}" cy="${Y}" r="34" fill="none" stroke="${COLORS[s]}" stroke-width="6" opacity=".55"/>`});
+      dest.forEach((idx,k)=>{const[X,Y]=k==='F'?POS[0]:POS[k];hint+=`<g ${idx.length===1?`data-o="${idx[0]}" `:''}style="cursor:pointer"><circle cx="${X}" cy="${Y}" r="41" fill="${COLORS[s]}33" stroke="${COLORS[s]}" stroke-width="7" stroke-dasharray="14 8"/><circle cx="${X-34}" cy="${Y-34}" r="${idx.length>1?21:16}" fill="${COLORS[s]}"/><text x="${X-34}" y="${Y-27}" text-anchor="middle" font-size="${idx.length>1?15:19}" fill="#fff">${idx.map(LET).join('·')}</text></g>`});
     }else if(!this.busy)h=`<p class="card">${c?`${esc(c.n)} 친구가 ${st.thr?'윷을 던질':'말을 옮길'} 차례예요.`:'선생님이 던져 줄 차례예요.'}</p>`;
     A.innerHTML=h;$('.hint',this.el).innerHTML=hint;
     if(!stu)$('.tools',this.el).innerHTML=`<div class="row"><button data-a="undo" ${R.hist[this.bi]?.length&&!this.busy?'':'disabled'}>되돌리기</button>${st.over?'':`<button data-a="nextkid">다음 친구에게</button><button data-a="nextside">차례 넘기기</button><button data-a="end">놀이 마치기</button>`}<button data-a="again">새 판 시작</button></div>`;
@@ -1633,11 +1665,10 @@ class View{
   doThrow(){const st=this.shown;if(!this.can()||!st.thr)return;this.disarm();const c=cur(R.room.boards['b'+this.bi],st);
     commit(this.bi,Rules.throwIt(st,Rules.roll(st.back),c?.n||sideName(R.room,Rules.side(st))))}
   click(e){
-    const o=e.target.closest('[data-o]'),p=e.target.closest('[data-p]'),a=e.target.closest('[data-a]')?.dataset.a,st=this.shown,bt=e.target.closest('button');
+    const o=e.target.closest('[data-o]'),a=e.target.closest('[data-a]')?.dataset.a,st=this.shown,bt=e.target.closest('button');
     if(a==='focus'){R.focus=this.bi;return paintAll()}
     if(!st||this.busy)return;
-    if(p&&this.can()){this.sel=+p.dataset.p;return this.draw()}
-    if(o&&this.can()&&!st.thr)return commit(this.bi,Rules.move(st,this.sel,+o.dataset.o));
+    if(o&&this.can()){const x=candidates(st,st.u?{piece:true,path:true,stack:true}:pickOf(R.room.meta))[+o.dataset.o];return x&&commit(this.bi,Rules.move(st,x.pi,x.oi))}
     if(a==='arm')return this.arm();
     if(R.role!=='t')return;
     if(a==='throw')this.doThrow();
@@ -1699,12 +1730,12 @@ function autoPlay(){
   if(R.room.meta.auto===false)return;
   for(let bi=0;bi<R.room.meta.boards;bi++){
     const b=R.room.boards['b'+bi],st=parse(b);
-    if(!st||st.over||st.u||!st.pend.length||!bestMove(st))continue;
+    if(!st||st.over||st.u||!st.pend.length||candidates(st,pickOf(R.room.meta)).length!==1)continue;
     if(R.role==='s'&&cur(b,st)?.d!==R.me)continue;
     const v=st.v;
     autoTimers.set(bi,setTimeout(()=>{
       const now=parse(R?.room?.boards?.['b'+bi]);if(!now||now.v!==v||now.u)return; // 그 사이 판이 바뀌었으면 하지 않는다
-      const c=bestMove(now),next=c&&Rules.move(now,c.pi,c.oi);if(next)commit(bi,next);
+      const L=candidates(now,pickOf(R.room.meta)),next=L.length===1&&Rules.move(now,L[0].pi,L[0].oi);if(next)commit(bi,next);
     },R.role==='t'?700:6500));
   }
 }
@@ -1718,12 +1749,13 @@ function paintAll(){
     if(R.focus===undefined||R.focus===null)R.focus=my.b;
     if(R.all&&n>1)R.focus=-1;
   }else{if(!started||R.showLobby)return lobby();if(n===1)R.focus=0;else R.focus??=-1}
-  const key=R.role+'|'+R.focus+'|'+mute+'|'+!!DB;
+  const key=R.role+'|'+R.focus+'|'+mute+'|'+!!DB+'|'+[m.pickPiece,m.pickPath,m.pickStack].map(Boolean).join();
   if(shell!==key){
     shell=key;R.views.forEach(v=>v.disarm());R.views.clear();
-    app.innerHTML=`<header><h1>윷놀이</h1>${R.role==='t'?`<span class="code">방 ${esc(R.code)}</span>`:`<span class="chip"><span class="dot" style="background:${COLORS[R.my.s]}">${R.my.s+1}</span>${esc((n>1?boardName(R.room,R.my.b)+' ':'')+sideName(R.room,R.my.s))}</span>`}<span class="sp"></span>${n>1?(R.focus>=0?'<button data-h="all">모든 모둠 보기</button>':R.role==='s'?'<button data-h="my">내 윷판으로</button>':''):''}<button data-h="mute">${mute?'소리 켜기':'소리 끄기'}</button>${R.role==='t'?`<button data-h="full">전체 화면</button><button data-h="lobby">참가 화면</button>`:''}</header><div id="net"></div><div id="v" class="${R.focus<0?'grid':''}"></div>`;
+    app.innerHTML=`<header><h1>윷놀이</h1>${R.role==='t'?`<span class="code">방 ${esc(R.code)}</span>`:`<span class="chip"><span class="dot" style="background:${COLORS[R.my.s]}">${R.my.s+1}</span>${esc((n>1?boardName(R.room,R.my.b)+' ':'')+sideName(R.room,R.my.s))}</span>`}<span class="sp"></span>${n>1?(R.focus>=0?'<button data-h="all">모든 모둠 보기</button>':R.role==='s'?'<button data-h="my">내 윷판으로</button>':''):''}<button data-h="mute">${mute?'소리 켜기':'소리 끄기'}</button>${R.role==='t'?`<button data-h="full">전체 화면</button><button data-h="lobby">참가 화면</button>`:''}${R.role==='t'?`<span class="sub" style="color:inherit">학생이 정하기:</span><button data-h="pickPiece" aria-pressed="${!!m.pickPiece}" title="새 말과 기존 말 중 어느 말을 움직일지">말</button><button data-h="pickPath" aria-pressed="${!!m.pickPath}" title="모서리·가운데에서 지름길이나 바깥길">길</button><button data-h="pickStack" aria-pressed="${!!m.pickStack}" title="같은 편 말을 업을지 따로 갈지">업기</button>`:''}</header><div id="net"></div><div id="v" class="${R.focus<0?'grid':''}"></div>`;
     (R.focus<0?[...Array(n).keys()]:[R.focus]).forEach(i=>{const v=new View(i,R.focus<0);R.views.set(i,v);$('#v').append(v.el)});
     $('header').onclick=e=>{const h=e.target.closest('[data-h]')?.dataset.h;if(!h)return;
+      if(h.startsWith('pick')){R.store.put('meta/'+h,!R.room.meta[h]).catch(()=>toast('바꾸지 못했어요. 다시 눌러 주세요.'));return}
       if(h==='all'){R.all=true;R.focus=-1}if(h==='my'){R.all=false;R.focus=R.my.b}
       if(h==='mute'){mute=!mute;LS.set('yut-mute',mute?'1':'0')}
       if(h==='full')return document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});
@@ -1819,14 +1851,17 @@ function home(){
   <label>모둠 수<select id="gn">${[2,3,4,5,6,7,8].map(n=>`<option ${n===6?'selected':''}>${n}</option>`).join('')}</select></label>
   <label id="sl" hidden>한 모둠을 몇 편으로<select id="sn"><option>2</option><option>3</option><option selected>4</option></select></label>
   <label>편마다 말 수<select id="pn"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
-  <label>말 움직이기<select id="am"><option value="auto" selected>자동 (윷 결과대로 알아서 움직여요)</option><option value="hand">직접 고르기</option></select></label>
+  <fieldset class="stack" style="border:0;padding:0;margin:0"><legend>학생이 직접 정할 것 <span class="sub">(체크하지 않으면 윷 결과대로 자동)</span></legend>
+    <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="kp" style="width:26px;min-height:26px;height:26px">어떤 말을 움직일지 (새 말 / 기존 말)</label>
+    <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="kh" style="width:26px;min-height:26px;height:26px">지름길로 갈지 바깥길로 갈지</label>
+    <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="ks" style="width:26px;min-height:26px;height:26px">같은 편 말을 업을지 따로 갈지</label></fieldset>
   <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="bk" checked style="width:26px;min-height:26px;height:26px">빽도 넣기</label>
   <button class="go">방 만들기</button>${last?`<button type="button" id="re">아까 만든 방 ${esc(last)} 열기</button>`:''}
 </form><div class="card">${rules}</div></div>`;
   $('#mode').onchange=e=>{const i=e.target.value==='in';$('#sl').hidden=!i};
   if(last)$('#re').onclick=()=>enter(last,'t');
   $('#fm').onsubmit=async e=>{e.preventDefault();const go=e.submitter;if(go)go.disabled=true;
-    const vs=$('#mode').value==='vs',g=+$('#gn').value,meta={mode:vs?'vs':'in',boards:vs?1:g,sides:vs?g:+$('#sn').value,pieces:+$('#pn').value,back:$('#bk').checked,auto:$('#am').value==='auto',open:true,t:Date.now()},code=rid(5),boards={};
+    const vs=$('#mode').value==='vs',g=+$('#gn').value,meta={mode:vs?'vs':'in',boards:vs?1:g,sides:vs?g:+$('#sn').value,pieces:+$('#pn').value,back:$('#bk').checked,pickPiece:$('#kp').checked,pickPath:$('#kh').checked,pickStack:$('#ks').checked,open:true,t:Date.now()},code=rid(5),boards={};
     for(let i=0;i<meta.boards;i++)boards['b'+i]={i};
     try{await(DB?new Net(DB,code):new Local(code)).put('',{meta,boards});if(last&&Date.now()-(+LS.get('yut-last-t')||0)>432e5)new Net(DB,last).put('',null).catch(()=>{}); // 12시간 지난 방은 이름까지 지운다
       LS.set('yut-last',code);LS.set('yut-last-t',String(Date.now()));enter(code,'t')}
